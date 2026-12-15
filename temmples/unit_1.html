@@ -1,0 +1,1614 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz 1</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #172033;
+            min-height: 100vh;
+        }
+
+        
+
+        .back-link {
+            text-decoration: none;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            color: #4965e9;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading .tag {
+            font-size: 12px;
+            color: #4965e9;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .page-heading h1 {
+            margin: 10px 0;
+            font-size: 30px;
+        }
+
+        .page-heading p {
+            color: #8290a5;
+            font-size: 14px;
+        }
+
+        .quiz-card {
+            background: white;
+            border: 1px solid #e8ebf2;
+            border-radius: 17px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(30, 50, 100, 0.035);
+        }
+
+        .quiz-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .question-count {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .question-count span {
+            color: #4965e9;
+        }
+
+        .progress {
+            height: 7px;
+            background: #edf0f6;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: #4965e9;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+
+        .question {
+            font-size: 20px;
+            line-height: 1.5;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .answers {
+            display: grid;
+            gap: 13px;
+        }
+
+        .answer {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: #fafbfe;
+            border: 1.5px solid #e8ebf2;
+            border-radius: 11px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 15px;
+            color: #374151;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .answer:hover:not(:disabled) {
+            border-color: #8295f3;
+            background: #f4f6ff;
+        }
+
+        .answer.selected {
+            border-color: #4965e9;
+            background: #f0f2ff;
+            color: #3e55d0;
+        }
+
+        .answer.correct {
+            border-color: #16a36a;
+            background: #edfaf3;
+            color: #137b4f;
+        }
+
+        .answer.wrong {
+            border-color: #e34d59;
+            background: #fff1f1;
+            color: #c53743;
+        }
+
+        .answer:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+
+        .answer-letter {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: #edf0f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .selected .answer-letter {
+            background: #4965e9;
+            color: white;
+        }
+
+        .correct .answer-letter {
+            background: #16a36a;
+            color: white;
+        }
+
+        .wrong .answer-letter {
+            background: #e34d59;
+            color: white;
+        }
+
+        .explanation {
+            display: none;
+            padding: 14px;
+            margin-top: 20px;
+            background: #f0f7ff;
+            border-radius: 10px;
+            color: #365b86;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-prev {
+            background: #edf0f6;
+            color: #526078;
+        }
+
+        .btn-next, .btn-submit {
+            background: #4965e9;
+            color: white;
+        }
+
+        .btn:hover:not(:disabled) {
+            opacity: 0.85;
+        }
+
+        .result {
+            display: none;
+            background: white;
+            border: 1px solid #e8ebf2;
+            border-radius: 17px;
+            padding: 35px 25px;
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .result h2 {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .result p {
+            color: #8290a5;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 42px;
+            font-weight: 800;
+            color: #4965e9;
+            margin: 20px 0;
+        }
+
+        .result-detail {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .btn-review {
+            background: #edf0ff;
+            color: #4965e9;
+            margin-left: 8px;
+        }
+
+        .bottom-info {
+            text-align: center;
+            color: #9aa3b2;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        /* Bảng xem lại toàn bộ câu hỏi */
+        .review-all {
+            display: none;
+            background: white;
+            border: 1px solid #e8ebf2;
+            border-radius: 17px;
+            padding: 26px;
+            box-shadow: 0 5px 20px rgba(30, 50, 100, 0.035);
+        }
+
+        .review-header {
+            margin-bottom: 22px;
+        }
+
+        .review-header h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .review-header p {
+            color: #8290a5;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .review-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0 24px;
+        }
+
+        .review-stat {
+            flex: 1;
+            min-width: 110px;
+            padding: 13px;
+            border-radius: 10px;
+            background: #f5f7fb;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .review-stat strong {
+            display: block;
+            font-size: 21px;
+            margin-bottom: 4px;
+            color: #172033;
+        }
+
+        .review-question {
+            border: 1px solid #e8ebf2;
+            border-radius: 12px;
+            padding: 19px;
+            margin-bottom: 15px;
+        }
+
+        .review-question-title {
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .review-question-title span {
+            color: #4965e9;
+            margin-right: 6px;
+        }
+
+        .review-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 12px;
+            margin-top: 8px;
+            border: 1px solid #e8ebf2;
+            border-radius: 9px;
+            color: #526078;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .review-option.is-correct {
+            background: #edfaf3;
+            border-color: #16a36a;
+            color: #137b4f;
+        }
+
+        .review-option.is-wrong {
+            background: #fff1f1;
+            border-color: #e34d59;
+            color: #c53743;
+        }
+
+        .review-option-letter {
+            flex-shrink: 0;
+            font-weight: bold;
+            min-width: 22px;
+        }
+
+        .review-status {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 13px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .review-status span {
+            padding: 6px 9px;
+            border-radius: 7px;
+        }
+
+        .status-correct {
+            color: #137b4f;
+            background: #edfaf3;
+        }
+
+        .status-wrong {
+            color: #c53743;
+            background: #fff1f1;
+        }
+
+        .review-explanation {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #f0f7ff;
+            color: #365b86;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .review-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        @media(max-width: 600px) {
+            .review-all {
+                padding: 18px 14px;
+            }
+
+            .review-question {
+                padding: 14px;
+            }
+
+            .review-header h2 {
+                font-size: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 0 18px;
+            }
+
+            .container {
+                margin-top: 25px;
+                padding: 0 13px;
+            }
+
+            .quiz-card {
+                padding: 20px 16px;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+
+            .question {
+                font-size: 18px;
+            }
+
+            .answer {
+                padding: 13px;
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+    <style>
+        /* Quảng cáo */
+.ad-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    z-index: 2000;
+}
+
+.ad-overlay.active {
+    display: flex;
+}
+
+.ad-box {
+    position: relative;
+    max-width: 480px;
+    width: 100%;
+    animation: modalShow 0.25s ease;
+}
+
+.ad-box img {
+    width: 100%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 14px;
+    display: block;
+    cursor: pointer;
+}
+
+.ad-close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: white;
+    color: #172033;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+    </style>
+</head>
+
+<body>
+
+
+
+<main class="container">
+
+    <section class="page-heading">
+        <div class="tag">Trang chủ / Quiz 1</div>
+        <h1>Quiz 1</h1>
+        <p>Bài ôn tập không giới hạn thời gian.</p>
+    </section>
+
+    <section class="quiz-card" id="quizCard">
+
+        <div class="quiz-top">
+            <div class="question-count">
+                Câu hỏi <span id="currentNumber">1</span>
+                / <span id="totalQuestions">5</span>
+            </div>
+            <div class="question-count" id="answeredCount">
+                Đã trả lời: 0/5
+            </div>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <h2 class="question" id="questionText"></h2>
+
+        <div class="answers" id="answerList"></div>
+
+        <div class="explanation" id="explanation"></div>
+
+        <div class="navigation">
+            <button class="btn btn-prev" id="prevBtn" onclick="previousQuestion()">
+                ← Câu trước
+            </button>
+
+            <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">
+                Câu tiếp theo →
+            </button>
+
+            <button class="btn btn-submit" id="submitBtn"
+                    onclick="submitQuiz()" style="display:none">
+                Nộp bài
+            </button>
+        </div>
+
+    </section>
+
+    <section class="result" id="resultCard">
+        <div class="result-icon">🏆</div>
+        <h2>Hoàn thành bài kiểm tra!</h2>
+        <p>Bạn đã hoàn thành Quiz 1.</p>
+
+        <div class="score" id="scoreText">0/5</div>
+
+        <div class="result-detail" id="resultDetail"></div>
+
+        <button class="btn btn-next" onclick="restartQuiz()">
+            ↻ Làm lại bài
+        </button>
+
+        <button class="btn btn-review" onclick="reviewQuiz()">
+            Xem từng câu
+        </button>
+
+        <button class="btn btn-review" onclick="reviewAllQuestions()">
+            Xem lại toàn bộ câu hỏi
+        </button>
+
+        <br><br>
+        <a href="index.html" class="back-link">← Quay lại trang chủ</a>
+    </section>
+
+    <section class="review-all" id="reviewAllCard">
+        <div class="review-header">
+            <div class="tag" style="color:#4965e9;font-size:12px;font-weight:bold;letter-spacing:1px;">
+                Quiz 1 / REVIEW
+            </div>
+            <h2>Toàn bộ câu hỏi và đáp án</h2>
+            <p>
+                Xem lại lựa chọn của bạn, đáp án chính xác và phần giải thích
+                cho từng câu hỏi trong bài kiểm tra.
+            </p>
+        </div>
+
+        <div class="review-summary" id="reviewSummary"></div>
+        <div id="reviewAllList"></div>
+
+        <div class="review-actions">
+            <button class="btn btn-prev" onclick="backToResult()">
+                ← Quay lại kết quả
+            </button>
+            <button class="btn btn-next" onclick="restartQuiz()">
+                ↻ Làm lại bài
+            </button>
+        </div>
+    </section>
+
+    <div class="bottom-info">
+    © 2026 Web app designed and built by hoangfkhanhs
+    </div>
+
+</main>
+
+<script>
+    // ==========================
+    // DỮ LIỆU CÂU HỎI UNIT 1
+    // ==========================
+
+    const questionBank = [
+        {
+        question: "Công cụ quản trị trung tâm dùng để quản lý các Roles và Features trên Windows Server là gì?",
+        answers: [
+            "Device Manager",
+            "Server Manager",
+            "Task Manager",
+            "Computer Management"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Phiên bản Windows Server nào không có giao diện đồ họa (GUI), chỉ quản trị thông qua dòng lệnh (Command Prompt/PowerShell)?",
+        answers: [
+            "Server with Desktop Experience",
+            "Server Core",
+            "Windows Server Essentials",
+            "Windows Server Datacenter GUI"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Yêu cầu dung lượng ổ cứng tối thiểu để cài đặt Windows Server 2016/2019/2022 là bao nhiêu?",
+        answers: [
+            "16 GB",
+            "32 GB",
+            "64 GB",
+            "120 GB"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Yêu cầu dung lượng RAM tối thiểu để cài đặt Windows Server 2022 bản có giao diện đồ họa (Desktop Experience) là bao nhiêu?",
+        answers: [
+            "512 MB",
+            "2 GB",
+            "4 GB",
+            "8 GB"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Lệnh nào trong Command Prompt dùng để mở công cụ cấu hình cơ bản trên phiên bản Server Core (như đổi tên máy, đặt IP, join domain)?",
+        answers: [
+            "msconfig",
+            "sconfig",
+            "ipconfig",
+            "sysdm.cpl"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Trong phần mềm ảo hóa VMware Workstation, chế độ mạng nào giúp máy ảo vừa có thể kết nối Internet thông qua IP của máy thật, vừa giao tiếp được với máy thật?",
+        answers: [
+            "Host-Only",
+            "NAT",
+            "LAN Segment",
+            "Custom (VMnet 0)"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Chế độ mạng Bridge trên máy ảo có đặc điểm gì?",
+        answers: [
+            "Máy ảo hoàn toàn cô lập với mạng bên ngoài.",
+            "Máy ảo nhận địa chỉ IP cùng lớp mạng với máy thật từ DHCP Server của mạng vật lý.",
+            "Máy ảo chỉ giao tiếp được với các máy ảo khác.",
+            "Máy ảo dùng chung địa chỉ IP với máy thật."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Công nghệ ảo hóa tích hợp sẵn trên hệ điều hành Windows Server của Microsoft có tên là gì?",
+        answers: [
+            "VMware ESXi",
+            "VirtualBox",
+            "Hyper-V",
+            "Citrix XenServer"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Để mở nhanh hộp thoại System Properties (nơi dùng để đổi tên máy tính và gia nhập Domain), ta dùng lệnh nào trong hộp thoại Run?",
+        answers: [
+            "sysdm.cpl",
+            "ncpa.cpl",
+            "appwiz.cpl",
+            "firewall.cpl"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Lệnh ncpa.cpl dùng để mở cửa sổ nào trong Windows Server?",
+        answers: [
+            "Quản lý ổ đĩa",
+            "Quản lý kết nối mạng (Network Connections)",
+            "Quản lý dịch vụ (Services)",
+            "Quản lý tường lửa"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+
+    // PHẦN 2: ACTIVE DIRECTORY DOMAIN SERVICES (CHƯƠNG 2)
+
+    {
+        question: "Dịch vụ nào biến một máy chủ Windows Server thông thường thành Domain Controller (DC)?",
+        answers: [
+            "Active Directory Certificate Services (AD CS)",
+            "Active Directory Domain Services (AD DS)",
+            "Active Directory Federation Services (AD FS)",
+            "Active Directory Lightweight Directory Services (AD LDS)"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Thành phần nào trong Active Directory đóng vai trò là bản thiết kế quy định các loại đối tượng (Object) và thuộc tính (Attribute) được phép tồn tại trong hệ thống?",
+        answers: [
+            "Global Catalog",
+            "Schema",
+            "Domain Tree",
+            "Organizational Unit"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Tập hợp nhiều Domain chia sẻ chung một không gian tên liền kề (ví dụ: tdmu.edu.vn và cntt.tdmu.edu.vn) được gọi là gì?",
+        answers: [
+            "Forest (Rừng)",
+            "Domain Tree (Cây miền)",
+            "Workgroup",
+            "Site"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Tập hợp một hoặc nhiều Domain Tree không chia sẻ chung không gian tên nhưng chia sẻ chung Schema và Global Catalog được gọi là gì?",
+        answers: [
+            "Organizational Unit",
+            "Forest",
+            "Subdomain",
+            "Additional Domain Controller"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Để nâng cấp một máy chủ thành Domain Controller, tài khoản thực hiện phải thuộc nhóm quyền nào?",
+        answers: [
+            "Domain Users",
+            "Enterprise Admins hoặc Domain Admins",
+            "Backup Operators",
+            "Power Users"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Dịch vụ mạng bắt buộc phải có và hoạt động ổn định để hệ thống Active Directory Domain Services vận hành chính xác là gì?",
+        answers: [
+            "DHCP",
+            "DNS",
+            "FTP",
+            "IIS"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Khi nâng cấp máy chủ đầu tiên lên làm Domain Controller, chức năng nào bắt buộc phải được chọn cài đặt mặc định?",
+        answers: [
+            "Read-Only Domain Controller (RODC)",
+            "Global Catalog (GC)",
+            "DHCP Server",
+            "Web Server (IIS)"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Mục đích chính của việc triển khai Additional Domain Controller (DC đồng hành) trong cùng một Domain là gì?",
+        answers: [
+            "Tạo ra một tên miền con độc lập.",
+            "Dự phòng chịu lỗi (Fault Tolerance) và cân bằng tải xác thực người dùng.",
+            "Quản lý một cơ sở dữ liệu người dùng hoàn toàn khác biệt.",
+            "Thay thế hoàn toàn máy chủ DNS."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Read-Only Domain Controller (RODC) thường được triển khai ở đâu?",
+        answers: [
+            "Tại trụ sở chính có đội ngũ IT túc trực 24/7.",
+            "Tại các chi nhánh văn phòng nhỏ, nơi có độ bảo mật vật lý kém.",
+            "Trên các máy trạm của nhân viên.",
+            "Trên các máy chủ Web công cộng."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Cơ sở dữ liệu chính của Active Directory được lưu trữ trong tệp tin nào trên ổ đĩa của Domain Controller?",
+        answers: [
+            "boot.ini",
+            "ntds.dit",
+            "sam.db",
+            "sysvol.dat"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+
+    // PHẦN 3: QUẢN TRỊ TÀI KHOẢN VÀ TÀI NGUYÊN MẠNG (CHƯƠNG 3)
+
+    {
+        question: "Công cụ đồ họa chính dùng để quản lý User, Group, Computer và OU trên Domain Controller là gì?",
+        answers: [
+            "Active Directory Sites and Services",
+            "Active Directory Users and Computers (ADUC)",
+            "Active Directory Domains and Trusts",
+            "Local Users and Groups"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Đơn vị tổ chức (Organizational Unit - OU) trong Active Directory dùng để làm gì?",
+        answers: [
+            "Chia sẻ máy in qua mạng.",
+            "Phân cấp quản lý đối tượng, ủy quyền quản trị và áp đặt Group Policy.",
+            "Lưu trữ bản sao lưu của hệ điều hành.",
+            "Cấp phát địa chỉ IP động cho các phòng ban."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Loại nhóm (Group Scope) nào chỉ có thể chứa các thành viên trong cùng một Domain và chỉ được cấp quyền trên các tài nguyên thuộc Domain đó?",
+        answers: [
+            "Universal Group",
+            "Global Group",
+            "Domain Local Group",
+            "Workgroup"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Nguyên tắc chuẩn của Microsoft khi phân quyền truy cập tài nguyên thông qua nhóm (AGDLP) là gì?",
+        answers: [
+            "Account -> Global Group -> Domain Local Group -> Permission",
+            "Account -> Domain Local Group -> Global Group -> Permission",
+            "Global Group -> Account -> Permission -> Domain Local Group",
+            "Permission -> Domain Local Group -> Global Group -> Account"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi một người dùng truy cập một thư mục chia sẻ qua mạng, hệ thống sẽ áp dụng quyền như thế nào giữa Share Permission và NTFS Permission?",
+        answers: [
+            "Lấy quyền cao nhất (ít hạn chế nhất).",
+            "Lấy quyền giao nhau (hạn chế nhất / chặt chẽ nhất).",
+            "Chỉ áp dụng quyền Share Permission.",
+            "Chỉ áp dụng quyền NTFS Permission."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Trong hệ thống quyền NTFS, quyền nào cho phép người dùng xem danh sách tệp, đọc nội dung tệp và chạy các tệp chương trình nhưng không được sửa đổi?",
+        answers: [
+            "Write",
+            "Modify",
+            "Read & Execute",
+            "Full Control"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Khi sao chép (Copy) một tệp tin từ phân vùng NTFS này sang một thư mục trên phân vùng NTFS khác, tệp tin đó sẽ nhận quyền như thế nào?",
+        answers: [
+            "Giữ nguyên quyền từ thư mục gốc ban đầu.",
+            "Kế thừa quyền của thư mục đích nơi nó được dán vào.",
+            "Mất hết toàn bộ quyền bảo mật.",
+            "Tự động gán quyền Full Control cho Everyone."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Khi di chuyển (Move) một tệp tin sang một thư mục khác trên CÙNG một phân vùng NTFS, quyền của tệp tin đó sẽ thay đổi ra sao?",
+        answers: [
+            "Giữ nguyên quyền ban đầu trước khi di chuyển.",
+            "Kế thừa quyền của thư mục đích.",
+            "Chuyển thành quyền Read-only.",
+            "Yêu cầu quản trị viên cấp lại quyền."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Tính năng nào trên Windows Server cho phép giới hạn dung lượng lưu trữ tối đa của từng người dùng trên một phân vùng ổ đĩa?",
+        answers: [
+            "Disk Defragmenter",
+            "Disk Quota",
+            "Shadow Copies",
+            "BitLocker"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Để ẩn một thư mục chia sẻ trên mạng (người dùng không nhìn thấy khi duyệt mạng, chỉ truy cập được khi gõ đúng đường dẫn), ta thêm ký tự nào vào cuối tên chia sẻ?",
+        answers: [
+            "#",
+            "@",
+            "$",
+            "&"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+
+    // PHẦN 4: CHÍNH SÁCH HỆ THỐNG VÀ CHÍNH SÁCH NHÓM (CHƯƠNG 4)
+
+    {
+        question: "Công cụ dùng để tạo và quản lý các đối tượng chính sách nhóm (GPO) trên toàn hệ thống Domain là gì?",
+        answers: [
+            "Local Security Policy (secpol.msc)",
+            "Group Policy Management (gpmc.msc)",
+            "Group Policy Editor (gpedit.msc)",
+            "System Configuration (msconfig)"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Thứ tự áp dụng Group Policy (LSDOU) từ thấp đến cao (cái sau ghi đè cái trước nếu xung đột) là gì?",
+        answers: [
+            "Local -> Site -> Domain -> OU",
+            "Site -> Domain -> OU -> Local",
+            "Domain -> Site -> Local -> OU",
+            "OU -> Domain -> Site -> Local"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Một GPO có thể được liên kết (Link) trực tiếp vào những đối tượng nào sau đây?",
+        answers: [
+            "Users, Groups và Computers",
+            "Sites, Domains và Organizational Units (OU)",
+            "Chỉ liên kết được với Domain",
+            "Chỉ liên kết được với các nhóm bảo mật (Security Groups)"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Trong cấu trúc của một GPO, phần cấu hình nào sẽ có hiệu lực ngay khi máy tính khởi động (trước khi người dùng đăng nhập)?",
+        answers: [
+            "User Configuration",
+            "Computer Configuration",
+            "Account Policies",
+            "Administrative Templates"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Phần cấu hình nào trong GPO sẽ có hiệu lực khi người dùng đăng nhập vào hệ thống (bất kể họ ngồi ở máy trạm nào trong Domain)?",
+        answers: [
+            "Computer Configuration",
+            "User Configuration",
+            "Windows Settings (Computer)",
+            "Local Policies"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Lệnh nào trong Command Prompt dùng để cập nhật ngay lập tức các chính sách Group Policy mới thay đổi trên máy trạm?",
+        answers: [
+            "ipconfig /flushdns",
+            "gpupdate /force",
+            "gpresult /r",
+            "net use /update"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Để kiểm tra xem những GPO nào đang được áp dụng cho máy tính và người dùng hiện tại, ta sử dụng câu lệnh nào?",
+        answers: [
+            "gpresult /r",
+            "gpupdate /sync",
+            "sfc /scannow",
+            "netstat -an"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Tùy chọn Enforced (Bắt buộc) trên một liên kết GPO có tác dụng gì?",
+        answers: [
+            "Vô hiệu hóa tạm thời GPO đó.",
+            "Ngăn không cho các cấp bên dưới sử dụng tính năng Block Inheritance (Chặn thừa kế) để bỏ qua GPO này.",
+            "Xóa bỏ GPO khỏi hệ thống.",
+            "Chỉ áp dụng GPO cho tài khoản Administrator."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Chính sách Account lockout duration quy định điều gì?",
+        answers: [
+            "Số lần nhập sai mật khẩu tối đa trước khi bị khóa.",
+            "Thời gian tài khoản bị khóa trước khi tự động mở khóa lại.",
+            "Độ dài tối thiểu của mật khẩu.",
+            "Số ngày tối đa mật khẩu có hiệu lực."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Để triển khai cài đặt phần mềm tự động qua Group Policy, gói cài đặt phần mềm bắt buộc phải có định dạng đuôi là gì?",
+        answers: [
+            ".exe",
+            ".msi",
+            ".bat",
+            ".iso"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+
+    // PHẦN 5: QUẢN TRỊ CÁC DỊCH VỤ MẠNG (CHƯƠNG 5)
+
+    {
+        question: "Dịch vụ nào chịu trách nhiệm phân giải tên miền (ví dụ: www.tdmu.edu.vn) thành địa chỉ IP và ngược lại?",
+        answers: [
+            "DHCP",
+            "DNS",
+            "WINS",
+            "NAT"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Trong dịch vụ DNS, bản ghi (Record) nào dùng để ánh xạ tên miền sang địa chỉ IPv4?",
+        answers: [
+            "AAAA",
+            "A (Host)",
+            "CNAME",
+            "MX"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Bản ghi MX (Mail Exchanger) trong DNS được sử dụng cho mục đích gì?",
+        answers: [
+            "Phân giải địa chỉ IP sang tên miền.",
+            "Tạo tên bí danh (Alias) cho một tên miền khác.",
+            "Xác định máy chủ tiếp nhận thư điện tử (Mail Server) cho tên miền.",
+            "Xác định máy chủ quản lý tên miền (Name Server)."
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Vùng tìm kiếm ngược (Reverse Lookup Zone) trong DNS thực hiện chức năng gì?",
+        answers: [
+            "Phân giải từ tên miền sang địa chỉ IP.",
+            "Phân giải từ địa chỉ IP sang tên miền.",
+            "Lưu trữ bản sao của các máy chủ DNS gốc (Root Hints).",
+            "Chuyển tiếp truy vấn ra Internet."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Quá trình xin và cấp phát địa chỉ IP động của dịch vụ DHCP diễn ra theo trình tự 4 bước nào?",
+        answers: [
+            "Offer -> Discover -> Request -> Acknowledge",
+            "Discover -> Offer -> Request -> Acknowledge (DORA)",
+            "Request -> Discover -> Acknowledge -> Offer",
+            "Discover -> Request -> Offer -> Acknowledge"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Tính năng Reservation (Dành riêng) trong DHCP Server dùng để làm gì?",
+        answers: [
+            "Loại trừ một dải IP không cho DHCP cấp phát.",
+            "Gán cố định một địa chỉ IP cho một thiết bị dựa trên địa chỉ vật lý (MAC Address) của card mạng.",
+            "Giới hạn thời gian thuê địa chỉ IP.",
+            "Sao lưu cơ sở dữ liệu DHCP."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Dịch vụ Web Server mặc định của Microsoft trên hệ điều hành Windows Server có tên là gì?",
+        answers: [
+            "Apache HTTP Server",
+            "Nginx",
+            "Internet Information Services (IIS)",
+            "Tomcat"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Cổng (Port) giao tiếp mặc định của giao thức HTTP và HTTPS lần lượt là bao nhiêu?",
+        answers: [
+            "21 và 22",
+            "80 và 443",
+            "25 và 110",
+            "53 và 67"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Giao thức nào được sử dụng để truyền tải và chia sẻ tệp tin qua mạng giữa máy khách và máy chủ (cổng mặc định 20 và 21)?",
+        answers: [
+            "SMTP",
+            "FTP",
+            "SNMP",
+            "RDP"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Để một máy chủ DHCP trên mạng Domain được phép hoạt động và cấp phát IP cho máy trạm, quản trị viên phải thực hiện thao tác gì trên DHCP Server?",
+        answers: [
+            "Authorize (Ủy quyền) máy chủ DHCP trong Active Directory.",
+            "Kích hoạt tường lửa Windows.",
+            "Cài đặt thêm dịch vụ Web Server.",
+            "Đổi tên máy chủ thành DHCP-Master."
+        ],
+        correct: 0,
+        explanation: ""
+    }
+    ];
+
+    // ==========================
+    // TRỘN THỨ TỰ CÂU HỎI MỖI LẦN VÀO BÀI
+    // ==========================
+
+    function shuffleQuestions(list) {
+        const shuffled = [...list];
+
+        // Fisher-Yates shuffle: trộn ngẫu nhiên, không sửa dữ liệu gốc.
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        return shuffled;
+    }
+// ==========================
+// TRỘN THỨ TỰ ĐÁP ÁN A, B, C, D
+// ==========================
+
+function shuffleAnswers(list) {
+    return list.map(question => {
+        // Ghi nhớ đáp án đúng ban đầu
+        const correctAnswer = question.answers[question.correct];
+
+        // Tạo danh sách đáp án kèm thông tin
+        const shuffledAnswers = question.answers.map((answer, index) => ({
+            text: answer,
+            isCorrect: index === question.correct
+        }));
+
+        // Trộn đáp án bằng Fisher-Yates
+        for (let i = shuffledAnswers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+
+            [shuffledAnswers[i], shuffledAnswers[j]] =
+            [shuffledAnswers[j], shuffledAnswers[i]];
+        }
+
+        // Tìm vị trí mới của đáp án đúng
+        const newCorrectIndex = shuffledAnswers.findIndex(
+            answer => answer.isCorrect
+        );
+
+        return {
+            ...question,
+            answers: shuffledAnswers.map(answer => answer.text),
+            correct: newCorrectIndex
+        };
+    });
+}
+    // Mỗi lần tải/mở trang Unit 1 sẽ có thứ tự câu hỏi mới.
+    let questions = shuffleAnswers(
+    shuffleQuestions(questionBank)
+);
+
+    // ==========================
+    // BIẾN QUẢN LÝ BÀI KIỂM TRA
+    // ==========================
+
+    let currentQuestion = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let submitted = false;
+    let reviewMode = false;
+
+    const questionText = document.getElementById("questionText");
+    const answerList = document.getElementById("answerList");
+    const explanation = document.getElementById("explanation");
+
+    // ==========================
+    // HIỂN THỊ CÂU HỎI
+    // ==========================
+
+    function renderQuestion() {
+        const q = questions[currentQuestion];
+
+        document.getElementById("currentNumber").textContent =
+            currentQuestion + 1;
+
+        document.getElementById("totalQuestions").textContent =
+            questions.length;
+
+        document.getElementById("answeredCount").textContent =
+            `Đã trả lời: ${userAnswers.filter(a => a !== null).length}/${questions.length}`;
+
+        document.getElementById("progressBar").style.width =
+            ((currentQuestion + 1) / questions.length * 100) + "%";
+
+        questionText.textContent = q.question;
+        answerList.innerHTML = "";
+        explanation.style.display = "none";
+
+        const letters = ["A", "B", "C", "D"];
+
+        q.answers.forEach((answer, index) => {
+            const button = document.createElement("button");
+
+            button.className = "answer";
+
+            const letter = document.createElement("span");
+            letter.className = "answer-letter";
+            letter.textContent = letters[index];
+
+            const text = document.createElement("span");
+            text.textContent = answer;
+
+            button.appendChild(letter);
+            button.appendChild(text);
+
+            if (userAnswers[currentQuestion] === index) {
+                button.classList.add("selected");
+            }
+
+            if (submitted || reviewMode) {
+                button.disabled = true;
+
+                if (index === q.correct) {
+                    button.classList.add("correct");
+                } else if (userAnswers[currentQuestion] === index) {
+                    button.classList.add("wrong");
+                }
+            } else {
+                button.onclick = () => selectAnswer(index);
+            }
+
+            answerList.appendChild(button);
+        });
+
+        if (submitted || reviewMode) {
+            explanation.textContent =
+                "Giải thích: " + q.explanation;
+            explanation.style.display = "block";
+        }
+
+        document.getElementById("prevBtn").disabled =
+            currentQuestion === 0;
+
+        const isLast = currentQuestion === questions.length - 1;
+
+        document.getElementById("nextBtn").style.display =
+            isLast ? "none" : "block";
+
+        document.getElementById("submitBtn").style.display =
+            isLast && !submitted && !reviewMode ? "block" : "none";
+
+        if (submitted || reviewMode) {
+            document.getElementById("nextBtn").style.display =
+                isLast ? "none" : "block";
+        }
+    }
+
+    // ==========================
+    // CHỌN ĐÁP ÁN
+    // ==========================
+
+    function selectAnswer(index) {
+        if (submitted) return;
+
+        userAnswers[currentQuestion] = index;
+
+        renderQuestion();
+    }
+
+    // ==========================
+    // ĐIỀU HƯỚNG CÂU HỎI
+    // ==========================
+
+    function previousQuestion() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            renderQuestion();
+        }
+    }
+
+    function nextQuestion() {
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            renderQuestion();
+        }
+    }
+
+    // ==========================
+    // NỘP BÀI VÀ TÍNH ĐIỂM
+    // ==========================
+
+    function submitQuiz() {
+        const unanswered = userAnswers.filter(a => a === null).length;
+
+        if (unanswered > 0) {
+            alert(`Bạn còn ${unanswered} câu chưa trả lời!`);
+            return;
+        }
+
+        const confirmed = confirm("Bạn có chắc chắn muốn nộp bài?");
+
+        if (!confirmed) return;
+
+        submitted = true;
+
+        let score = 0;
+
+        questions.forEach((q, index) => {
+            if (userAnswers[index] === q.correct) {
+                score++;
+            }
+        });
+
+        document.getElementById("quizCard").style.display = "none";
+        document.getElementById("resultCard").style.display = "block";
+
+        document.getElementById("scoreText").textContent =
+            `${score}/${questions.length}`;
+
+        document.getElementById("resultDetail").textContent =
+            `Số câu đúng: ${score} | Số câu sai: ${questions.length - score} | Điểm: ${(score / questions.length * 10).toFixed(1)}/10`;
+    }
+
+    // ==========================
+    // XEM LẠI ĐÁP ÁN
+    // ==========================
+
+    function reviewQuiz() {
+        reviewMode = true;
+        currentQuestion = 0;
+
+        document.getElementById("resultCard").style.display = "none";
+        document.getElementById("reviewAllCard").style.display = "none";
+        document.getElementById("quizCard").style.display = "block";
+
+        renderQuestion();
+    }
+
+    // ==========================
+    // XEM LẠI TOÀN BỘ CÂU HỎI
+    // ==========================
+
+    function reviewAllQuestions() {
+        if (!submitted) return;
+
+        let score = 0;
+        questions.forEach((q, index) => {
+            if (userAnswers[index] === q.correct) score++;
+        });
+
+        document.getElementById("resultCard").style.display = "none";
+        document.getElementById("quizCard").style.display = "none";
+        document.getElementById("reviewAllCard").style.display = "block";
+
+        document.getElementById("reviewSummary").innerHTML = `
+            <div class="review-stat">
+                <strong>${questions.length}</strong>
+                Tổng số câu
+            </div>
+            <div class="review-stat">
+                <strong style="color:#16a36a">${score}</strong>
+                Số câu đúng
+            </div>
+            <div class="review-stat">
+                <strong style="color:#e34d59">${questions.length - score}</strong>
+                Số câu sai
+            </div>
+        `;
+
+        const letters = ["A", "B", "C", "D"];
+        const reviewList = document.getElementById("reviewAllList");
+        reviewList.innerHTML = "";
+
+        questions.forEach((q, questionIndex) => {
+            const selected = userAnswers[questionIndex];
+            const isCorrect = selected === q.correct;
+
+            const card = document.createElement("article");
+            card.className = "review-question";
+
+            const title = document.createElement("div");
+            title.className = "review-question-title";
+
+            const number = document.createElement("span");
+            number.textContent = `Câu ${questionIndex + 1}.`;
+
+            title.appendChild(number);
+            title.appendChild(document.createTextNode(q.question));
+            card.appendChild(title);
+
+            q.answers.forEach((answer, answerIndex) => {
+                const option = document.createElement("div");
+                option.className = "review-option";
+
+                if (answerIndex === q.correct) {
+                    option.classList.add("is-correct");
+                }
+
+                if (answerIndex === selected && selected !== q.correct) {
+                    option.classList.add("is-wrong");
+                }
+
+                const letter = document.createElement("span");
+                letter.className = "review-option-letter";
+                letter.textContent = letters[answerIndex] + ".";
+
+                const answerText = document.createElement("span");
+                answerText.textContent = answer;
+
+                option.appendChild(letter);
+                option.appendChild(answerText);
+
+                if (answerIndex === q.correct) {
+                    const mark = document.createElement("strong");
+                    mark.textContent = " ✓ Đáp án đúng";
+                    option.appendChild(mark);
+                } else if (answerIndex === selected) {
+                    const mark = document.createElement("strong");
+                    mark.textContent = " ✕ Bạn đã chọn";
+                    option.appendChild(mark);
+                }
+
+                card.appendChild(option);
+            });
+
+            const status = document.createElement("div");
+            status.className = "review-status";
+
+            const resultLabel = document.createElement("span");
+            resultLabel.className = isCorrect ? "status-correct" : "status-wrong";
+            resultLabel.textContent = isCorrect ? "✓ Trả lời đúng" : "✕ Trả lời sai";
+            status.appendChild(resultLabel);
+
+            const selectedLabel = document.createElement("span");
+            selectedLabel.className = "status-correct";
+            selectedLabel.textContent = selected === null
+                ? "Bạn chưa chọn đáp án"
+                : `Bạn chọn: ${letters[selected]}`;
+            status.appendChild(selectedLabel);
+
+            const correctLabel = document.createElement("span");
+            correctLabel.className = "status-correct";
+            correctLabel.textContent = `Đáp án đúng: ${letters[q.correct]}`;
+            status.appendChild(correctLabel);
+
+            card.appendChild(status);
+
+            const explain = document.createElement("div");
+            explain.className = "review-explanation";
+            explain.textContent = "Giải thích: " + q.explanation;
+            card.appendChild(explain);
+
+            reviewList.appendChild(card);
+        });
+    }
+
+    function backToResult() {
+        document.getElementById("reviewAllCard").style.display = "none";
+        document.getElementById("resultCard").style.display = "block";
+    }
+
+    // ==========================
+    // LÀM LẠI BÀI
+    // ==========================
+
+    function restartQuiz() {
+    // Trộn lại thứ tự câu hỏi và đáp án
+    questions = shuffleAnswers(
+        shuffleQuestions(questionBank)
+    );
+
+    currentQuestion = 0;
+    userAnswers = new Array(questions.length).fill(null);
+    submitted = false;
+    reviewMode = false;
+
+    document.getElementById("resultCard").style.display = "none";
+    document.getElementById("reviewAllCard").style.display = "none";
+    document.getElementById("quizCard").style.display = "block";
+
+    renderQuestion();
+}
+
+    // Khởi tạo bài kiểm tra
+    renderQuestion();
+
+</script>
+
+<div class="ad-overlay" id="adOverlay">
+    <div class="ad-box">
+        <button class="ad-close" id="adClose" aria-label="Đóng">×</button>
+        <img src="qc.png" alt="Quảng cáo" id="adImage">
+    </div>
+</div>
+<script>
+    (function () {
+        const AD_LINK = "https://hiotf.com/";
+        const overlay = document.getElementById("adOverlay");
+        const closeBtn = document.getElementById("adClose");
+        let firstClick = true;
+document.getElementById("adImage").addEventListener("click", function () {
+    window.open(AD_LINK, "_blank");
+});
+        // Hiện quảng cáo sau 5 giây
+        setTimeout(function () {
+            overlay.classList.add("active");
+        }, 1000);
+
+        closeBtn.addEventListener("click", function () {
+            if (firstClick) {
+                // Lần bấm X đầu tiên: chuyển sang web quảng cáo
+                firstClick = false;
+                window.open(AD_LINK, "_blank");
+            } else {
+                // Lần bấm X thứ hai: đóng quảng cáo
+                overlay.classList.remove("active");
+            }
+        });
+    })();
+</script>
+</body>
+</html>

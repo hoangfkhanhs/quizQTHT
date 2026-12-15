@@ -1,0 +1,1602 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz 5</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #172033;
+            min-height: 100vh;
+        }
+
+        
+
+        .back-link {
+            text-decoration: none;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            color: #4965e9;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading .tag {
+            font-size: 12px;
+            color: #4965e9;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .page-heading h1 {
+            margin: 10px 0;
+            font-size: 30px;
+        }
+
+        .page-heading p {
+            color: #8290a5;
+            font-size: 14px;
+        }
+
+        .quiz-card {
+            background: white;
+            border: 1px solid #e8ebf2;
+            border-radius: 17px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(30, 50, 100, 0.035);
+        }
+
+        .quiz-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .question-count {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .question-count span {
+            color: #4965e9;
+        }
+
+        .progress {
+            height: 7px;
+            background: #edf0f6;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: #4965e9;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+
+        .question {
+            font-size: 20px;
+            line-height: 1.5;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .answers {
+            display: grid;
+            gap: 13px;
+        }
+
+        .answer {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: #fafbfe;
+            border: 1.5px solid #e8ebf2;
+            border-radius: 11px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 15px;
+            color: #374151;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .answer:hover:not(:disabled) {
+            border-color: #8295f3;
+            background: #f4f6ff;
+        }
+
+        .answer.selected {
+            border-color: #4965e9;
+            background: #f0f2ff;
+            color: #3e55d0;
+        }
+
+        .answer.correct {
+            border-color: #16a36a;
+            background: #edfaf3;
+            color: #137b4f;
+        }
+
+        .answer.wrong {
+            border-color: #e34d59;
+            background: #fff1f1;
+            color: #c53743;
+        }
+
+        .answer:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+
+        .answer-letter {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: #edf0f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .selected .answer-letter {
+            background: #4965e9;
+            color: white;
+        }
+
+        .correct .answer-letter {
+            background: #16a36a;
+            color: white;
+        }
+
+        .wrong .answer-letter {
+            background: #e34d59;
+            color: white;
+        }
+
+        .explanation {
+            display: none;
+            padding: 14px;
+            margin-top: 20px;
+            background: #f0f7ff;
+            border-radius: 10px;
+            color: #365b86;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-prev {
+            background: #edf0f6;
+            color: #526078;
+        }
+
+        .btn-next, .btn-submit {
+            background: #4965e9;
+            color: white;
+        }
+
+        .btn:hover:not(:disabled) {
+            opacity: 0.85;
+        }
+
+        .result {
+            display: none;
+            background: white;
+            border: 1px solid #e8ebf2;
+            border-radius: 17px;
+            padding: 35px 25px;
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .result h2 {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .result p {
+            color: #8290a5;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 42px;
+            font-weight: 800;
+            color: #4965e9;
+            margin: 20px 0;
+        }
+
+        .result-detail {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .btn-review {
+            background: #edf0ff;
+            color: #4965e9;
+            margin-left: 8px;
+        }
+
+        .bottom-info {
+            text-align: center;
+            color: #9aa3b2;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        /* Bảng xem lại toàn bộ câu hỏi */
+        .review-all {
+            display: none;
+            background: white;
+            border: 1px solid #e8ebf2;
+            border-radius: 17px;
+            padding: 26px;
+            box-shadow: 0 5px 20px rgba(30, 50, 100, 0.035);
+        }
+
+        .review-header {
+            margin-bottom: 22px;
+        }
+
+        .review-header h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .review-header p {
+            color: #8290a5;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .review-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0 24px;
+        }
+
+        .review-stat {
+            flex: 1;
+            min-width: 110px;
+            padding: 13px;
+            border-radius: 10px;
+            background: #f5f7fb;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .review-stat strong {
+            display: block;
+            font-size: 21px;
+            margin-bottom: 4px;
+            color: #172033;
+        }
+
+        .review-question {
+            border: 1px solid #e8ebf2;
+            border-radius: 12px;
+            padding: 19px;
+            margin-bottom: 15px;
+        }
+
+        .review-question-title {
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .review-question-title span {
+            color: #4965e9;
+            margin-right: 6px;
+        }
+
+        .review-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 12px;
+            margin-top: 8px;
+            border: 1px solid #e8ebf2;
+            border-radius: 9px;
+            color: #526078;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .review-option.is-correct {
+            background: #edfaf3;
+            border-color: #16a36a;
+            color: #137b4f;
+        }
+
+        .review-option.is-wrong {
+            background: #fff1f1;
+            border-color: #e34d59;
+            color: #c53743;
+        }
+
+        .review-option-letter {
+            flex-shrink: 0;
+            font-weight: bold;
+            min-width: 22px;
+        }
+
+        .review-status {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 13px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .review-status span {
+            padding: 6px 9px;
+            border-radius: 7px;
+        }
+
+        .status-correct {
+            color: #137b4f;
+            background: #edfaf3;
+        }
+
+        .status-wrong {
+            color: #c53743;
+            background: #fff1f1;
+        }
+
+        .review-explanation {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #f0f7ff;
+            color: #365b86;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .review-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        @media(max-width: 600px) {
+            .review-all {
+                padding: 18px 14px;
+            }
+
+            .review-question {
+                padding: 14px;
+            }
+
+            .review-header h2 {
+                font-size: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 0 18px;
+            }
+
+            .container {
+                margin-top: 25px;
+                padding: 0 13px;
+            }
+
+            .quiz-card {
+                padding: 20px 16px;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+
+            .question {
+                font-size: 18px;
+            }
+
+            .answer {
+                padding: 13px;
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+    <style>
+        /* Quảng cáo */
+.ad-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    z-index: 2000;
+}
+
+.ad-overlay.active {
+    display: flex;
+}
+
+.ad-box {
+    position: relative;
+    max-width: 480px;
+    width: 100%;
+    animation: modalShow 0.25s ease;
+}
+
+.ad-box img {
+    width: 100%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 14px;
+    display: block;
+    cursor: pointer;
+}
+
+.ad-close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: white;
+    color: #172033;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+    </style>
+</head>
+
+<body>
+
+
+
+<main class="container">
+
+    <section class="page-heading">
+        <div class="tag">Trang chủ / Quiz 5</div>
+        <h1>Quiz 5</h1>
+        <p>Bài ôn tập không giới hạn thời gian.</p>
+    </section>
+
+    <section class="quiz-card" id="quizCard">
+
+        <div class="quiz-top">
+            <div class="question-count">
+                Câu hỏi <span id="currentNumber">1</span>
+                / <span id="totalQuestions">5</span>
+            </div>
+            <div class="question-count" id="answeredCount">
+                Đã trả lời: 0/5
+            </div>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <h2 class="question" id="questionText"></h2>
+
+        <div class="answers" id="answerList"></div>
+
+        <div class="explanation" id="explanation"></div>
+
+        <div class="navigation">
+            <button class="btn btn-prev" id="prevBtn" onclick="previousQuestion()">
+                ← Câu trước
+            </button>
+
+            <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">
+                Câu tiếp theo →
+            </button>
+
+            <button class="btn btn-submit" id="submitBtn"
+                    onclick="submitQuiz()" style="display:none">
+                Nộp bài
+            </button>
+        </div>
+
+    </section>
+
+    <section class="result" id="resultCard">
+        <div class="result-icon">🏆</div>
+        <h2>Hoàn thành bài kiểm tra!</h2>
+        <p>Bạn đã hoàn thành Quiz 5.</p>
+
+        <div class="score" id="scoreText">0/5</div>
+
+        <div class="result-detail" id="resultDetail"></div>
+
+        <button class="btn btn-next" onclick="restartQuiz()">
+            ↻ Làm lại bài
+        </button>
+
+        <button class="btn btn-review" onclick="reviewQuiz()">
+            Xem từng câu
+        </button>
+
+        <button class="btn btn-review" onclick="reviewAllQuestions()">
+            Xem lại toàn bộ câu hỏi
+        </button>
+
+        <br><br>
+        <a href="index.html" class="back-link">← Quay lại trang chủ</a>
+    </section>
+
+    <section class="review-all" id="reviewAllCard">
+        <div class="review-header">
+            <div class="tag" style="color:#4965e9;font-size:12px;font-weight:bold;letter-spacing:1px;">
+                Quiz 6 / REVIEW
+            </div>
+            <h2>Toàn bộ câu hỏi và đáp án</h2>
+            <p>
+                Xem lại lựa chọn của bạn, đáp án chính xác và phần giải thích
+                cho từng câu hỏi trong bài kiểm tra.
+            </p>
+        </div>
+
+        <div class="review-summary" id="reviewSummary"></div>
+        <div id="reviewAllList"></div>
+
+        <div class="review-actions">
+            <button class="btn btn-prev" onclick="backToResult()">
+                ← Quay lại kết quả
+            </button>
+            <button class="btn btn-next" onclick="restartQuiz()">
+                ↻ Làm lại bài
+            </button>
+        </div>
+    </section>
+
+    <div class="bottom-info">
+    © 2026 Web app designed and built by hoangfkhanhs
+    </div>
+
+</main>
+
+<script>
+    // ==========================
+    // DỮ LIỆU CÂU HỎI UNIT 1
+    // ==========================
+
+    const questionBank = [
+        {
+        question: "Trong mô hình mạng doanh nghiệp, vùng mạng trung gian DMZ (Demilitarized Zone) thường được thiết lập để đặt các máy chủ nào?",
+        answers: [
+            "Các máy chủ cung cấp dịch vụ công cộng ra ngoài Internet (như Web Server, Mail Gateway, Public DNS) nhằm cách ly và bảo vệ mạng nội bộ (LAN).",
+            "Máy chủ Domain Controller chính và cơ sở dữ liệu kế toán mật.",
+            "Máy tính cá nhân của giám đốc.",
+            "Các máy in nội bộ."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Công nghệ BitLocker Drive Encryption trên Windows Server dùng để làm gì?",
+        answers: [
+            "Mã hóa toàn bộ phân vùng ổ đĩa để bảo vệ dữ liệu không bị đánh cắp nếu ổ cứng vật lý hoặc máy chủ bị lấy trộm.",
+            "Nén dữ liệu để tăng tốc độ truyền mạng.",
+            "Chia ổ cứng thành nhiều phân vùng nhỏ.",
+            "Tự động sao lưu dữ liệu sang máy chủ khác."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi kích hoạt BitLocker trên phân vùng chứa hệ điều hành của máy chủ, thành phần phần cứng nào trên bo mạch chủ (Mainboard) thường được sử dụng để lưu trữ khóa mã hóa an toàn?",
+        answers: [
+            "Chip TPM (Trusted Platform Module)",
+            "Card âm thanh (Sound Card)",
+            "Ổ đĩa quang DVD",
+            "Cổng PS/2"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong dịch vụ DNS, tính năng DNSSEC (Domain Name System Security Extensions) có tác dụng gì?",
+        answers: [
+            "Xác thực tính toàn vẹn và nguồn gốc của dữ liệu DNS bằng chữ ký số, giúp chống lại các cuộc tấn công giả mạo DNS (DNS Spoofing / Cache Poisoning).",
+            "Tự động cấp phát địa chỉ IPv6.",
+            "Tăng tốc độ tải trang web gấp 10 lần.",
+            "Ẩn địa chỉ IP của máy khách."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi cấu hình NIC Teaming trên Windows Server, chế độ Switch Independent có ưu điểm gì?",
+        answers: [
+            "Không yêu cầu bất kỳ cấu hình đặc biệt nào trên thiết bị Switch vật lý; có thể cắm các dây cáp mạng của Server vào các Switch khác nhau để tăng tính dự phòng.",
+            "Bắt buộc phải sử dụng Switch đắt tiền hỗ trợ giao thức LACP.",
+            "Chỉ hoạt động khi không cắm dây mạng.",
+            "Chỉ hỗ trợ tối đa 1 card mạng."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Tính năng Failover Clustering (Cụm chuyển đổi dự phòng) trên Windows Server nhằm mục đích gì?",
+        answers: [
+            "Kết nối nhiều máy chủ vật lý (Nodes) thành một cụm để đảm bảo tính sẵn sàng cao (High Availability); nếu một máy chủ gặp sự cố phần cứng, các dịch vụ/máy ảo sẽ tự động chuyển sang chạy trên máy chủ khác trong cụm.",
+            "Gộp màn hình của nhiều máy tính thành một màn hình lớn.",
+            "Tự động cài đặt lại Windows mỗi tuần.",
+            "Chia sẻ kết nối Wi-Fi cho điện thoại."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong Failover Clustering, thành phần lưu trữ dùng chung (Shared Storage như SAN, iSCSI) đóng vai trò gì?",
+        answers: [
+            "Lưu trữ dữ liệu chung của ứng dụng/máy ảo để tất cả các máy chủ (Nodes) trong cụm đều có thể truy cập và tiếp quản công việc khi một Node bị lỗi.",
+            "Chỉ dùng để lưu trữ bản cài đặt trình duyệt web.",
+            "Không cần thiết trong Failover Clustering.",
+            "Dùng để lưu trữ mật khẩu người dùng."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Giao thức iSCSI cho phép máy chủ Windows Server kết nối tới các thiết bị lưu trữ tập trung thông qua hạ tầng nào?",
+        answers: [
+            "Mạng Ethernet (TCP/IP) tiêu chuẩn thông qua cổng mặc định TCP 3260.",
+            "Cáp máy in USB.",
+            "Kết nối Bluetooth.",
+            "Cổng VGA/HDMI."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong mô hình lưu trữ iSCSI, máy chủ cung cấp không gian lưu trữ được gọi là gì, và máy chủ kết nối tới để sử dụng không gian lưu trữ đó được gọi là gì?",
+        answers: [
+            "Máy cung cấp là iSCSI Target; máy sử dụng là iSCSI Initiator.",
+            "Máy cung cấp là iSCSI Initiator; máy sử dụng là iSCSI Target.",
+            "Cả hai đều gọi là iSCSI Router.",
+            "Cả hai đều gọi là iSCSI Switch."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Công cụ nào tích hợp sẵn trong Windows Server cho phép kết nối tới một iSCSI Target từ xa?",
+        answers: [
+            "iSCSI Initiator",
+            "Device Manager",
+            "Windows Media Player",
+            "Disk Cleanup"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi một người dùng rời khỏi công ty (nghỉ việc), thực hành tốt nhất (Best Practice) của quản trị viên hệ thống đối với tài khoản Active Directory của người đó ngay lập tức là gì?",
+        answers: [
+            "Vô hiệu hóa (Disable) tài khoản đó trước thay vì xóa ngay lập tức, để đảm bảo các dữ liệu liên quan và quyền sở hữu không bị gián đoạn trước khi bàn giao xong.",
+            "Đổi tên tài khoản thành Administrator.",
+            "Cấp quyền Domain Admin cho tài khoản đó.",
+            "Để nguyên tài khoản hoạt động bình thường."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Tại sao việc đổi tên (Rename) một tài khoản User trong Active Directory không làm mất các quyền truy cập tài nguyên đã cấp cho người dùng đó trước đây?",
+        answers: [
+            "Vì hệ thống phân quyền dựa trên mã định danh duy nhất SID (Security Identifier) của tài khoản, và mã SID này không thay đổi khi đổi tên tài khoản.",
+            "Vì Windows lưu quyền dựa trên ngày sinh của người dùng.",
+            "Vì mọi người dùng đều có quyền giống nhau.",
+            "Vì mật khẩu không thay đổi."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong Active Directory, thuộc tính User Logon Name (dạng user@tdmu.edu.vn) được gọi là gì?",
+        answers: [
+            "UPN (User Principal Name)",
+            "SAM Account Name (Pre-Windows 2000)",
+            "NetBIOS Name",
+            "MAC Address"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Tính năng Account Lockout Policy giúp ngăn chặn hiệu quả hình thức tấn công mạng nào?",
+        answers: [
+            "Tấn công dò mật khẩu tự động (Brute-force / Dictionary Attack).",
+            "Tấn công từ chối dịch vụ phân tán (DDoS) làm nghẽn băng thông.",
+            "Tấn công cắt đứt cáp quang biển.",
+            "Tấn công giả mạo địa chỉ MAC."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Nếu quản trị viên cấu hình Account lockout threshold = 5, Account lockout duration = 30 minutes, và Reset account lockout counter after = 15 minutes, điều gì xảy ra nếu người dùng nhập sai mật khẩu 3 lần rồi dừng lại 20 phút?",
+        answers: [
+            "Bộ đếm số lần nhập sai sẽ tự động đặt lại về 0 (vì đã quá 15 phút), tài khoản không bị khóa.",
+            "Tài khoản bị khóa vĩnh viễn.",
+            "Người dùng bị buộc phải đổi mật khẩu ngay lập tức.",
+            "Máy chủ sẽ tự động tắt."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong Group Policy, phần Preferences (Tùy chọn) khác với Policies (Chính sách) ở điểm cơ bản nào?",
+        answers: [
+            "Policies ép buộc chặt chẽ và làm mờ (khóa) các tùy chọn không cho người dùng tự thay đổi; Preferences thiết lập cấu hình mặc định ban đầu nhưng vẫn cho phép người dùng tự tùy chỉnh lại nếu không khóa.",
+            "Preferences chỉ áp dụng cho máy chủ, còn Policies chỉ áp dụng cho máy trạm.",
+            "Preferences không hoạt động trong môi trường Domain.",
+            "Hai phần này hoàn toàn giống nhau."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi triển khai một ứng dụng bằng Group Policy Software Installation, sự khác biệt giữa hai phương thức Assign (Gán) và Publish (Xuất bản) là gì?",
+        answers: [
+            "Assign có thể áp dụng cho cả Computer và User (tự động cài đặt hoặc cài đặt ngay khi người dùng nhấp vào biểu tượng/tệp liên quan); Publish chỉ áp dụng cho User và hiển thị trong Control Panel (Programs and Features) để người dùng tự chọn cài đặt khi cần.",
+            "Publish tự động xóa phần mềm cũ, còn Assign thì không.",
+            "Assign chỉ dùng cho file .exe, còn Publish dùng cho file .msi.",
+            "Publish cài đặt phần mềm lên toàn bộ Internet."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Để ngăn chặn người dùng cắm USB lưu trữ dữ liệu trái phép vào các máy tính trong công ty thông qua Group Policy, quản trị viên cấu hình ở mục nào?",
+        answers: [
+            "Computer Configuration / Administrative Templates / System / Removable Storage Access",
+            "User Configuration / Control Panel / Display",
+            "Computer Configuration / Windows Settings / Scripts",
+            "User Configuration / Software Settings"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Tính năng Folder Redirection (Chuyển hướng thư mục) trong Group Policy mang lại lợi ích gì?",
+        answers: [
+            "Tự động lưu trữ dữ liệu trong các thư mục cá nhân của người dùng (như Desktop, Documents, Pictures) tập trung trên một File Server thay vì lưu cục bộ trên ổ cứng máy trạm, giúp dễ dàng sao lưu và truy cập từ nhiều máy.",
+            "Chuyển hướng truy cập trang web sang một tên miền khác.",
+            "Di chuyển toàn bộ hệ điều hành sang ổ đĩa D.",
+            "Ẩn toàn bộ các thư mục trên màn hình Desktop."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Loại hồ sơ người dùng Roaming User Profile (Hồ sơ người dùng lưu động) có đặc điểm gì?",
+        answers: [
+            "Toàn bộ cấu hình môi trường làm việc (Desktop, giao diện, cài đặt ứng dụng) của người dùng được lưu trên máy chủ mạng; khi người dùng đăng nhập vào bất kỳ máy trạm nào trong Domain, giao diện làm việc của họ đều được tải về giống hệt nhau.",
+            "Người dùng không thể lưu bất kỳ tệp tin nào lên máy tính.",
+            "Hồ sơ người dùng sẽ bị xóa sạch sau mỗi lần khởi động lại.",
+            "Chỉ áp dụng cho tài khoản Guest."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Để biến một Roaming User Profile thành Mandatory User Profile (Hồ sơ bắt buộc - người dùng có thể thay đổi giao diện trong phiên làm việc nhưng mọi thay đổi sẽ KHÔNG được lưu lại khi đăng xuất), quản trị viên phải đổi tên tệp tin nào trong thư mục Profile của người dùng?",
+        answers: [
+            "Đổi tên NTUSER.DAT thành NTUSER.MAN",
+            "Đổi tên BOOT.INI thành BOOT.MAN",
+            "Đổi tên SYSTEM.DAT thành SYSTEM.SYS",
+            "Đổi tên DESKTOP.INI thành DESKTOP.TXT"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong dịch vụ DNS, khi một máy trạm trong mạng Domain thay đổi địa chỉ IP, cơ chế nào cho phép máy trạm tự động cập nhật bản ghi A (Host) mới của chính nó lên máy chủ DNS mà không cần quản trị viên sửa bằng tay?",
+        answers: [
+            "Dynamic Update (Cập nhật động)",
+            "Zone Transfer",
+            "Root Hints",
+            "Recursion"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Tính năng DNS Scavenging (Dọn dẹp DNS) có chức năng gì?",
+        answers: [
+            "Tự động phát hiện và xóa bỏ các bản ghi DNS động (Dynamic Records) đã cũ, không còn được làm mới sau một khoảng thời gian quy định để tránh rác cơ sở dữ liệu DNS.",
+            "Sao lưu toàn bộ dữ liệu DNS sang máy chủ khác.",
+            "Chặn các truy vấn từ tên miền độc hại.",
+            "Tăng tốc độ phản hồi của card mạng."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong dịch vụ DHCP, khi thực hiện sao lưu (Backup) cơ sở dữ liệu DHCP trên Windows Server, thư mục mặc định lưu trữ bản sao lưu nằm ở đâu?",
+        answers: [
+            "C:\\Windows\\System32\\dhcp\\backup",
+            "C:\\Program Files\\DHCP",
+            "C:\\Users\\Administrator\\Desktop",
+            "C:\\inetpub\\dhcp"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi một máy trạm gửi gói tin DHCP Release tới máy chủ DHCP, hành động đó có ý nghĩa gì?",
+        answers: [
+            "Máy trạm chủ động trả lại địa chỉ IP đang thuê cho DHCP Server trước khi hết hạn (thường xảy ra khi người dùng gõ lệnh ipconfig /release).",
+            "Máy trạm yêu cầu xin thêm một địa chỉ IP thứ hai.",
+            "Máy trạm yêu cầu gia hạn thời gian thuê IP lên gấp đôi.",
+            "Máy trạm báo lỗi trùng địa chỉ IP."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+    question: "Hiện tượng xung đột địa chỉ IP (IP Address Conflict) xảy ra khi nào?",
+    answers: [
+        "Khi có hai thiết bị trong cùng một mạng LAN được gán hoặc nhận trùng một địa chỉ IPv4 giống nhau.",
+        "Khi máy trạm và máy chủ sử dụng khác Subnet Mask.",
+        "Khi máy tính không kết nối được với Internet.",
+        "Khi máy chủ DNS bị tắt."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Tính năng Conflict Detection (Phát hiện xung đột) trên DHCP Server giúp ngăn chặn tình trạng trùng địa chỉ IP bằng cách nào?",
+    answers: [
+        "Trước khi cấp phát một địa chỉ IP cho máy trạm, DHCP Server sẽ gửi gói tin kiểm tra (Ping) tới địa chỉ IP đó; nếu có thiết bị đang sử dụng, DHCP Server sẽ đánh dấu IP đó là BAD_ADDRESS và cấp IP khác.",
+        "Tự động tắt nguồn thiết bị đang chiếm dụng IP.",
+        "Xóa toàn bộ Scope và tạo lại từ đầu.",
+        "Chặn địa chỉ MAC của máy trạm."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Trong dịch vụ Web Server (IIS), mã trạng thái phản hồi HTTP 404 Not Found có nghĩa là gì?",
+    answers: [
+        "Máy chủ Web hoạt động bình thường nhưng không tìm thấy trang Web hoặc tệp tin mà trình duyệt yêu cầu.",
+        "Người dùng không có quyền truy cập trang Web (Access Denied).",
+        "Lỗi nội bộ bên trong máy chủ Web (Internal Server Error).",
+        "Trang Web đã tải thành công."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Mã trạng thái phản hồi HTTP 403 Forbidden trên IIS Web Server thường xuất hiện khi nào?",
+    answers: [
+        "Khi người dùng không được cấp quyền truy cập vào trang Web, hoặc tính năng duyệt danh sách thư mục (Directory Browsing) bị tắt trong khi thư mục Web không có tệp tài liệu mặc định (Default Document).",
+        "Khi dây cáp mạng bị rút ra.",
+        "Khi tên miền chưa được đăng ký.",
+        "Khi máy chủ hết dung lượng RAM."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Mã trạng thái phản hồi HTTP 500 Internal Server Error cho biết điều gì?",
+    answers: [
+        "Đã xảy ra lỗi xử lý mã nguồn hoặc cấu hình ứng dụng phía bên trong máy chủ Web (Server-side).",
+        "Trình duyệt của người dùng bị lỗi.",
+        "Mật khẩu Wi-Fi không chính xác.",
+        "Tốc độ mạng quá chậm."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Trong cấu hình mạng Windows Server, giao thức VLAN (Virtual LAN - chuẩn IEEE 802.1Q) giúp quản trị viên thực hiện điều gì?",
+    answers: [
+        "Chia một mạng vật lý thành nhiều mạng logic độc lập trên thiết bị Switch để cô lập lưu lượng, tăng cường bảo mật và giảm thiểu miền quảng bá (Broadcast Domain).",
+        "Tăng dung lượng ổ cứng của máy chủ.",
+        "Cấp phát tên miền miễn phí.",
+        "Thay thế hoàn toàn tường lửa."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Để các máy tính thuộc hai VLAN khác nhau có thể giao tiếp và truyền dữ liệu được với nhau, hệ thống mạng bắt buộc phải có thiết bị hoặc chức năng gì?",
+    answers: [
+        "Định tuyến giữa các VLAN (Inter-VLAN Routing) thông qua Router hoặc Switch Layer 3.",
+        "Một dây cáp mạng nối thẳng hai máy tính.",
+        "Dịch vụ FTP Server.",
+        "Dịch vụ Print Server."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Giao thức SNMP (Simple Network Management Protocol) được sử dụng trên Windows Server để làm gì?",
+    answers: [
+        "Giám sát, thu thập thông tin trạng thái hoạt động và cảnh báo sự cố của các thiết bị mạng (Server, Router, Switch, Printer) từ một phần mềm quản lý tập trung.",
+        "Truyền tải tệp tin dung lượng lớn.",
+        "Gửi thư điện tử giữa các phòng ban.",
+        "Cấp phát địa chỉ IP động."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Trong giao thức TCP/IP, sự khác biệt cơ bản giữa hai giao thức tầng vận chuyển TCP và UDP là gì?",
+    answers: [
+        "TCP hướng kết nối, đảm bảo độ tin cậy và thứ tự gói tin (dùng cho HTTP, FTP, SMTP); UDP không hướng kết nối, tốc độ nhanh nhưng không đảm bảo gói tin đến đích (dùng cho DNS, DHCP, Streaming).",
+        "UDP bảo mật hơn TCP và dùng cho giao dịch ngân hàng.",
+        "TCP chỉ hoạt động trên mạng không dây, UDP chỉ hoạt động trên mạng có dây.",
+        "Hai giao thức này hoàn toàn giống nhau."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Dịch vụ RADIUS (tích hợp trong vai trò Network Policy Server - NPS trên Windows Server) thường được triển khai để làm gì?",
+    answers: [
+        "Cung cấp cơ chế xác thực, phân quyền và ghi nhật ký tập trung (AAA) cho người dùng kết nối mạng không dây (Wi-Fi chuẩn 802.1X) hoặc kết nối VPN bằng chính tài khoản Active Directory của họ.",
+        "Phân giải tên miền Internet.",
+        "Lưu trữ dữ liệu sao lưu.",
+        "Quản lý máy in mạng."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Trong cấu hình mạng VPN, hai phương thức thiết lập đường hầm phổ biến là Site-to-Site VPN và Remote Access VPN (Client-to-Site). Sự khác biệt giữa chúng là gì?",
+    answers: [
+        "Site-to-Site VPN kết nối toàn bộ mạng LAN của hai văn phòng/chi nhánh với nhau qua Internet; Remote Access VPN cho phép từng nhân viên làm việc từ xa kết nối từ máy tính cá nhân vào mạng công ty.",
+        "Site-to-Site VPN không mã hóa dữ liệu, còn Remote Access VPN thì có.",
+        "Remote Access VPN chỉ chạy trên máy chủ Linux.",
+        "Hai mô hình này hoàn toàn giống nhau."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Tính năng DirectAccess hoặc Always On VPN trên Windows Server mang lại trải nghiệm gì cho người dùng di động?",
+    answers: [
+        "Tự động kết nối máy tính của nhân viên vào mạng nội bộ công ty một cách liền mạch và bảo mật ngay khi có kết nối Internet mà không cần người dùng phải thao tác quay số VPN thủ công.",
+        "Cho phép truy cập Internet miễn phí không cần nhà mạng.",
+        "Tự động tắt máy tính khi ra khỏi văn phòng.",
+        "Xóa toàn bộ dữ liệu trên máy trạm từ xa."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Khi cấu hình Windows Server Update Services (WSUS), quy trình chuẩn để triển khai bản cập nhật an toàn cho hệ thống mạng doanh nghiệp là gì?",
+    answers: [
+        "Tải bản cập nhật về WSUS -> Phê duyệt (Approve) cài đặt thử nghiệm lên một nhóm máy tính kiểm thử (Test Group) -> Kiểm tra ổn định rồi mới phê duyệt cho toàn bộ máy tính trong công ty.",
+        "Tự động cài đặt ngay lập tức mọi bản cập nhật lên tất cả máy chủ quan trọng mà không cần kiểm tra.",
+        "Chặn vĩnh viễn mọi bản cập nhật bảo mật.",
+        "Chỉ cập nhật cho máy in."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Công cụ Task Manager trên Windows Server cho phép quản trị viên thực hiện thao tác nào sau đây?",
+    answers: [
+        "Theo dõi mức sử dụng CPU/RAM/Disk/Network, kết thúc (End Task) các tiến trình bị treo và quản lý các dịch vụ/ứng dụng khởi động cùng hệ thống.",
+        "Tạo mới Organizational Unit trong Active Directory.",
+        "Cấu hình bản ghi MX trong DNS.",
+        "Phân vùng ổ cứng Dynamic Disk."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Trong Services (services.msc), khi thiết lập chế độ khởi động (Startup Type) của một dịch vụ là Automatic (Delayed Start), dịch vụ đó sẽ hoạt động như thế nào?",
+    answers: [
+        "Tự động khởi động sau khi hệ điều hành và các dịch vụ thiết yếu khác đã khởi động xong một khoảng thời gian ngắn, giúp giảm tải và tăng tốc độ khởi động máy chủ.",
+        "Không bao giờ tự khởi động, phải bật bằng tay.",
+        "Bị vô hiệu hóa hoàn toàn.",
+        "Chỉ khởi động vào ngày cuối tuần."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Khi một dịch vụ quan trọng trên Windows Server bị dừng đột ngột do lỗi phần mềm, tab Recovery trong thuộc tính của dịch vụ đó cho phép cấu hình hành động tự động nào?",
+    answers: [
+        "Tự động khởi động lại dịch vụ (Restart the Service), chạy một chương trình khắc phục hoặc khởi động lại máy tính sau lần lỗi thứ nhất, thứ hai và các lần tiếp theo.",
+        "Tự động gỡ cài đặt hệ điều hành.",
+        "Tự động định dạng ổ đĩa D.",
+        "Tự động gửi tin nhắn SMS cho nhà mạng."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Lệnh shutdown /r /t 0 trong Command Prompt của Windows Server thực hiện tác vụ gì?",
+    answers: [
+        "Khởi động lại (Restart) máy chủ ngay lập tức (thời gian trễ 0 giây).",
+        "Tắt nguồn (Shutdown) máy chủ sau 30 giây.",
+        "Đăng xuất (Log off) tài khoản hiện tại.",
+        "Đưa máy chủ vào chế độ ngủ đông (Hibernate)."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Lệnh shutdown /i trên Windows Server dùng để làm gì?",
+    answers: [
+        "Mở giao diện đồ họa Remote Shutdown Dialog cho phép tắt nguồn hoặc khởi động lại hàng loạt máy tính từ xa trong mạng Domain.",
+        "Hủy bỏ lệnh tắt máy đang đếm ngược.",
+        "Kiểm tra địa chỉ IP của máy chủ.",
+        "Cài đặt dịch vụ IIS."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Trong quản trị bảo mật hệ thống, lỗ hổng Zero-Day được hiểu là gì?",
+    answers: [
+        "Lỗ hổng bảo mật vừa được phát hiện và bị tin tặc khai thác trước khi nhà sản xuất phần mềm kịp phát hành bản vá lỗi (Patch).",
+        "Lỗi hết hạn bản quyền phần mềm sau 0 ngày.",
+        "Lỗi mất kết nối mạng vào lúc 0 giờ đêm.",
+        "Lỗi hỏng ổ cứng ngay khi mới mua."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Hình thức tấn công mạng Ransomware (Mã độc tống tiền) thường nhắm vào các máy chủ Windows Server thông qua con đường phổ biến nào và biện pháp phòng chống hiệu quả nhất là gì?",
+    answers: [
+        "Thường xâm nhập qua cổng Remote Desktop (RDP 3389) mở công khai với mật khẩu yếu hoặc email lừa đảo; phòng chống tốt nhất bằng cách sử dụng VPN, xác thực đa yếu tố (MFA) và sao lưu dữ liệu ngoại tuyến (Offline/Immutable Backup) định kỳ.",
+        "Xâm nhập qua dây nguồn điện; phòng chống bằng cách dùng ổn áp.",
+        "Xâm nhập qua màn hình; phòng chống bằng cách giảm độ sáng.",
+        "Chỉ tấn công máy in; phòng chống bằng cách rút giấy in."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Quy tắc sao lưu dữ liệu chuẩn vàng 3-2-1 Backup Rule trong quản trị hệ thống bao gồm các yêu cầu nào?",
+    answers: [
+        "Lưu giữ ít nhất 3 bản sao dữ liệu, trên 2 loại phương tiện lưu trữ khác nhau, và có ít nhất 1 bản sao được lưu trữ ở vị trí ngoại vi (Offsite / Cloud).",
+        "Sao lưu 3 lần mỗi phút, trên 2 ổ USB, trong 1 phòng máy chủ.",
+        "Chỉ cần 1 bản sao lưu duy nhất trên cùng ổ đĩa C.",
+        "Sao lưu 3 năm một lần, dùng 2 mật khẩu, cho 1 người quản trị."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Trong kỹ thuật sao lưu dữ liệu, sự khác biệt giữa Incremental Backup (Sao lưu gia tăng) và Differential Backup (Sao lưu khác biệt) là gì?",
+    answers: [
+        "Incremental Backup chỉ sao lưu những dữ liệu thay đổi kể từ lần sao lưu gần nhất (bất kể Full hay Incremental); Differential Backup sao lưu tất cả dữ liệu thay đổi kể từ lần Full Backup gần nhất.",
+        "Incremental Backup luôn sao lưu toàn bộ ổ cứng mỗi ngày.",
+        "Differential Backup không thể khôi phục được dữ liệu.",
+        "Hai phương pháp này hoàn toàn giống nhau."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Phương pháp sao lưu nào cho tốc độ khôi phục (Restore) nhanh nhất sau khi hệ thống gặp sự cố (chỉ cần bản Full Backup gần nhất và bản sao lưu cuối cùng)?",
+    answers: [
+        "Differential Backup (so với chuỗi nhiều bản Incremental Backup).",
+        "Chỉ dùng Incremental Backup trong 365 ngày.",
+        "Không cần sao lưu định kỳ.",
+        "Sao chép thủ công từng tệp tin."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Khi thực hiện nâng cấp tại chỗ (In-Place Upgrade) từ phiên bản Windows Server cũ (ví dụ Windows Server 2016) lên phiên bản mới hơn (ví dụ Windows Server 2022), điều kiện tiên quyết nào sau đây là bắt buộc?",
+    answers: [
+        "Phải nâng cấp trên cùng kiến trúc phần cứng (64-bit sang 64-bit) và cùng ngôn ngữ hiển thị; không thể nâng cấp trực tiếp từ bản Standard lên Datacenter thông qua In-Place Upgrade thông thường mà phải dùng lệnh DISM chuyển đổi phiên bản.",
+        "Có thể nâng cấp trực tiếp từ bản 32-bit lên 64-bit.",
+        "Phải xóa toàn bộ dữ liệu trước khi nâng cấp.",
+        "Chỉ thực hiện được khi máy chủ không có ổ cứng."
+    ],
+    correct: 0,
+    explanation: ""
+},
+{
+    question: "Trong công cụ PowerShell, để xem hướng dẫn chi tiết và ví dụ cách sử dụng của một lệnh (Cmdlet) bất kỳ (ví dụ New-ADUser), quản trị viên gõ câu lệnh nào?",
+    answers: [
+        "Get-Help New-ADUser -Examples",
+        "Get-Command New-ADUser",
+        "Show-Manual New-ADUser",
+        "Read-Book New-ADUser"
+    ],
+    correct: 0,
+    explanation: ""
+}
+    ];
+
+    // ==========================
+    // TRỘN THỨ TỰ CÂU HỎI MỖI LẦN VÀO BÀI
+    // ==========================
+
+    function shuffleQuestions(list) {
+        const shuffled = [...list];
+
+        // Fisher-Yates shuffle: trộn ngẫu nhiên, không sửa dữ liệu gốc.
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        return shuffled;
+    }
+// ==========================
+// TRỘN THỨ TỰ ĐÁP ÁN A, B, C, D
+// ==========================
+
+function shuffleAnswers(list) {
+    return list.map(question => {
+        // Ghi nhớ đáp án đúng ban đầu
+        const correctAnswer = question.answers[question.correct];
+
+        // Tạo danh sách đáp án kèm thông tin
+        const shuffledAnswers = question.answers.map((answer, index) => ({
+            text: answer,
+            isCorrect: index === question.correct
+        }));
+
+        // Trộn đáp án bằng Fisher-Yates
+        for (let i = shuffledAnswers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+
+            [shuffledAnswers[i], shuffledAnswers[j]] =
+            [shuffledAnswers[j], shuffledAnswers[i]];
+        }
+
+        // Tìm vị trí mới của đáp án đúng
+        const newCorrectIndex = shuffledAnswers.findIndex(
+            answer => answer.isCorrect
+        );
+
+        return {
+            ...question,
+            answers: shuffledAnswers.map(answer => answer.text),
+            correct: newCorrectIndex
+        };
+    });
+}
+    // Mỗi lần tải/mở trang Unit 1 sẽ có thứ tự câu hỏi mới.
+    let questions = shuffleAnswers(
+    shuffleQuestions(questionBank)
+);
+
+    // ==========================
+    // BIẾN QUẢN LÝ BÀI KIỂM TRA
+    // ==========================
+
+    let currentQuestion = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let submitted = false;
+    let reviewMode = false;
+
+    const questionText = document.getElementById("questionText");
+    const answerList = document.getElementById("answerList");
+    const explanation = document.getElementById("explanation");
+
+    // ==========================
+    // HIỂN THỊ CÂU HỎI
+    // ==========================
+
+    function renderQuestion() {
+        const q = questions[currentQuestion];
+
+        document.getElementById("currentNumber").textContent =
+            currentQuestion + 1;
+
+        document.getElementById("totalQuestions").textContent =
+            questions.length;
+
+        document.getElementById("answeredCount").textContent =
+            `Đã trả lời: ${userAnswers.filter(a => a !== null).length}/${questions.length}`;
+
+        document.getElementById("progressBar").style.width =
+            ((currentQuestion + 1) / questions.length * 100) + "%";
+
+        questionText.textContent = q.question;
+        answerList.innerHTML = "";
+        explanation.style.display = "none";
+
+        const letters = ["A", "B", "C", "D"];
+
+        q.answers.forEach((answer, index) => {
+            const button = document.createElement("button");
+
+            button.className = "answer";
+
+            const letter = document.createElement("span");
+            letter.className = "answer-letter";
+            letter.textContent = letters[index];
+
+            const text = document.createElement("span");
+            text.textContent = answer;
+
+            button.appendChild(letter);
+            button.appendChild(text);
+
+            if (userAnswers[currentQuestion] === index) {
+                button.classList.add("selected");
+            }
+
+            if (submitted || reviewMode) {
+                button.disabled = true;
+
+                if (index === q.correct) {
+                    button.classList.add("correct");
+                } else if (userAnswers[currentQuestion] === index) {
+                    button.classList.add("wrong");
+                }
+            } else {
+                button.onclick = () => selectAnswer(index);
+            }
+
+            answerList.appendChild(button);
+        });
+
+        if (submitted || reviewMode) {
+            explanation.textContent =
+                "Giải thích: " + q.explanation;
+            explanation.style.display = "block";
+        }
+
+        document.getElementById("prevBtn").disabled =
+            currentQuestion === 0;
+
+        const isLast = currentQuestion === questions.length - 1;
+
+        document.getElementById("nextBtn").style.display =
+            isLast ? "none" : "block";
+
+        document.getElementById("submitBtn").style.display =
+            isLast && !submitted && !reviewMode ? "block" : "none";
+
+        if (submitted || reviewMode) {
+            document.getElementById("nextBtn").style.display =
+                isLast ? "none" : "block";
+        }
+    }
+
+    // ==========================
+    // CHỌN ĐÁP ÁN
+    // ==========================
+
+    function selectAnswer(index) {
+        if (submitted) return;
+
+        userAnswers[currentQuestion] = index;
+
+        renderQuestion();
+    }
+
+    // ==========================
+    // ĐIỀU HƯỚNG CÂU HỎI
+    // ==========================
+
+    function previousQuestion() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            renderQuestion();
+        }
+    }
+
+    function nextQuestion() {
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            renderQuestion();
+        }
+    }
+
+    // ==========================
+    // NỘP BÀI VÀ TÍNH ĐIỂM
+    // ==========================
+
+    function submitQuiz() {
+        const unanswered = userAnswers.filter(a => a === null).length;
+
+        if (unanswered > 0) {
+            alert(`Bạn còn ${unanswered} câu chưa trả lời!`);
+            return;
+        }
+
+        const confirmed = confirm("Bạn có chắc chắn muốn nộp bài?");
+
+        if (!confirmed) return;
+
+        submitted = true;
+
+        let score = 0;
+
+        questions.forEach((q, index) => {
+            if (userAnswers[index] === q.correct) {
+                score++;
+            }
+        });
+
+        document.getElementById("quizCard").style.display = "none";
+        document.getElementById("resultCard").style.display = "block";
+
+        document.getElementById("scoreText").textContent =
+            `${score}/${questions.length}`;
+
+        document.getElementById("resultDetail").textContent =
+            `Số câu đúng: ${score} | Số câu sai: ${questions.length - score} | Điểm: ${(score / questions.length * 10).toFixed(1)}/10`;
+    }
+
+    // ==========================
+    // XEM LẠI ĐÁP ÁN
+    // ==========================
+
+    function reviewQuiz() {
+        reviewMode = true;
+        currentQuestion = 0;
+
+        document.getElementById("resultCard").style.display = "none";
+        document.getElementById("reviewAllCard").style.display = "none";
+        document.getElementById("quizCard").style.display = "block";
+
+        renderQuestion();
+    }
+
+    // ==========================
+    // XEM LẠI TOÀN BỘ CÂU HỎI
+    // ==========================
+
+    function reviewAllQuestions() {
+        if (!submitted) return;
+
+        let score = 0;
+        questions.forEach((q, index) => {
+            if (userAnswers[index] === q.correct) score++;
+        });
+
+        document.getElementById("resultCard").style.display = "none";
+        document.getElementById("quizCard").style.display = "none";
+        document.getElementById("reviewAllCard").style.display = "block";
+
+        document.getElementById("reviewSummary").innerHTML = `
+            <div class="review-stat">
+                <strong>${questions.length}</strong>
+                Tổng số câu
+            </div>
+            <div class="review-stat">
+                <strong style="color:#16a36a">${score}</strong>
+                Số câu đúng
+            </div>
+            <div class="review-stat">
+                <strong style="color:#e34d59">${questions.length - score}</strong>
+                Số câu sai
+            </div>
+        `;
+
+        const letters = ["A", "B", "C", "D"];
+        const reviewList = document.getElementById("reviewAllList");
+        reviewList.innerHTML = "";
+
+        questions.forEach((q, questionIndex) => {
+            const selected = userAnswers[questionIndex];
+            const isCorrect = selected === q.correct;
+
+            const card = document.createElement("article");
+            card.className = "review-question";
+
+            const title = document.createElement("div");
+            title.className = "review-question-title";
+
+            const number = document.createElement("span");
+            number.textContent = `Câu ${questionIndex + 1}.`;
+
+            title.appendChild(number);
+            title.appendChild(document.createTextNode(q.question));
+            card.appendChild(title);
+
+            q.answers.forEach((answer, answerIndex) => {
+                const option = document.createElement("div");
+                option.className = "review-option";
+
+                if (answerIndex === q.correct) {
+                    option.classList.add("is-correct");
+                }
+
+                if (answerIndex === selected && selected !== q.correct) {
+                    option.classList.add("is-wrong");
+                }
+
+                const letter = document.createElement("span");
+                letter.className = "review-option-letter";
+                letter.textContent = letters[answerIndex] + ".";
+
+                const answerText = document.createElement("span");
+                answerText.textContent = answer;
+
+                option.appendChild(letter);
+                option.appendChild(answerText);
+
+                if (answerIndex === q.correct) {
+                    const mark = document.createElement("strong");
+                    mark.textContent = " ✓ Đáp án đúng";
+                    option.appendChild(mark);
+                } else if (answerIndex === selected) {
+                    const mark = document.createElement("strong");
+                    mark.textContent = " ✕ Bạn đã chọn";
+                    option.appendChild(mark);
+                }
+
+                card.appendChild(option);
+            });
+
+            const status = document.createElement("div");
+            status.className = "review-status";
+
+            const resultLabel = document.createElement("span");
+            resultLabel.className = isCorrect ? "status-correct" : "status-wrong";
+            resultLabel.textContent = isCorrect ? "✓ Trả lời đúng" : "✕ Trả lời sai";
+            status.appendChild(resultLabel);
+
+            const selectedLabel = document.createElement("span");
+            selectedLabel.className = "status-correct";
+            selectedLabel.textContent = selected === null
+                ? "Bạn chưa chọn đáp án"
+                : `Bạn chọn: ${letters[selected]}`;
+            status.appendChild(selectedLabel);
+
+            const correctLabel = document.createElement("span");
+            correctLabel.className = "status-correct";
+            correctLabel.textContent = `Đáp án đúng: ${letters[q.correct]}`;
+            status.appendChild(correctLabel);
+
+            card.appendChild(status);
+
+            const explain = document.createElement("div");
+            explain.className = "review-explanation";
+            explain.textContent = "Giải thích: " + q.explanation;
+            card.appendChild(explain);
+
+            reviewList.appendChild(card);
+        });
+    }
+
+    function backToResult() {
+        document.getElementById("reviewAllCard").style.display = "none";
+        document.getElementById("resultCard").style.display = "block";
+    }
+
+    // ==========================
+    // LÀM LẠI BÀI
+    // ==========================
+
+    function restartQuiz() {
+    // Trộn lại thứ tự câu hỏi và đáp án
+    questions = shuffleAnswers(
+        shuffleQuestions(questionBank)
+    );
+
+    currentQuestion = 0;
+    userAnswers = new Array(questions.length).fill(null);
+    submitted = false;
+    reviewMode = false;
+
+    document.getElementById("resultCard").style.display = "none";
+    document.getElementById("reviewAllCard").style.display = "none";
+    document.getElementById("quizCard").style.display = "block";
+
+    renderQuestion();
+}
+
+    // Khởi tạo bài kiểm tra
+    renderQuestion();
+
+</script>
+
+<div class="ad-overlay" id="adOverlay">
+    <div class="ad-box">
+        <button class="ad-close" id="adClose" aria-label="Đóng">×</button>
+        <img src="qc.png" alt="Quảng cáo" id="adImage">
+    </div>
+</div>
+<script>
+    (function () {
+        const AD_LINK = "https://hiotf.com/";
+        const overlay = document.getElementById("adOverlay");
+        const closeBtn = document.getElementById("adClose");
+        let firstClick = true;
+document.getElementById("adImage").addEventListener("click", function () {
+    window.open(AD_LINK, "_blank");
+});
+        // Hiện quảng cáo sau 5 giây
+        setTimeout(function () {
+            overlay.classList.add("active");
+        }, 1000);
+
+        closeBtn.addEventListener("click", function () {
+            if (firstClick) {
+                // Lần bấm X đầu tiên: chuyển sang web quảng cáo
+                firstClick = false;
+                window.open(AD_LINK, "_blank");
+            } else {
+                // Lần bấm X thứ hai: đóng quảng cáo
+                overlay.classList.remove("active");
+            }
+        });
+    })();
+</script>
+</body>
+</html>

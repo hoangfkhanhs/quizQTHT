@@ -1,0 +1,1602 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz 3</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #172033;
+            min-height: 100vh;
+        }
+
+        
+
+        .back-link {
+            text-decoration: none;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            color: #4965e9;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading .tag {
+            font-size: 12px;
+            color: #4965e9;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .page-heading h1 {
+            margin: 10px 0;
+            font-size: 30px;
+        }
+
+        .page-heading p {
+            color: #8290a5;
+            font-size: 14px;
+        }
+
+        .quiz-card {
+            background: white;
+            border: 1px solid #e8ebf2;
+            border-radius: 17px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(30, 50, 100, 0.035);
+        }
+
+        .quiz-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .question-count {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .question-count span {
+            color: #4965e9;
+        }
+
+        .progress {
+            height: 7px;
+            background: #edf0f6;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: #4965e9;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+
+        .question {
+            font-size: 20px;
+            line-height: 1.5;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .answers {
+            display: grid;
+            gap: 13px;
+        }
+
+        .answer {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: #fafbfe;
+            border: 1.5px solid #e8ebf2;
+            border-radius: 11px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 15px;
+            color: #374151;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .answer:hover:not(:disabled) {
+            border-color: #8295f3;
+            background: #f4f6ff;
+        }
+
+        .answer.selected {
+            border-color: #4965e9;
+            background: #f0f2ff;
+            color: #3e55d0;
+        }
+
+        .answer.correct {
+            border-color: #16a36a;
+            background: #edfaf3;
+            color: #137b4f;
+        }
+
+        .answer.wrong {
+            border-color: #e34d59;
+            background: #fff1f1;
+            color: #c53743;
+        }
+
+        .answer:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+
+        .answer-letter {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: #edf0f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .selected .answer-letter {
+            background: #4965e9;
+            color: white;
+        }
+
+        .correct .answer-letter {
+            background: #16a36a;
+            color: white;
+        }
+
+        .wrong .answer-letter {
+            background: #e34d59;
+            color: white;
+        }
+
+        .explanation {
+            display: none;
+            padding: 14px;
+            margin-top: 20px;
+            background: #f0f7ff;
+            border-radius: 10px;
+            color: #365b86;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-prev {
+            background: #edf0f6;
+            color: #526078;
+        }
+
+        .btn-next, .btn-submit {
+            background: #4965e9;
+            color: white;
+        }
+
+        .btn:hover:not(:disabled) {
+            opacity: 0.85;
+        }
+
+        .result {
+            display: none;
+            background: white;
+            border: 1px solid #e8ebf2;
+            border-radius: 17px;
+            padding: 35px 25px;
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .result h2 {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .result p {
+            color: #8290a5;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 42px;
+            font-weight: 800;
+            color: #4965e9;
+            margin: 20px 0;
+        }
+
+        .result-detail {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .btn-review {
+            background: #edf0ff;
+            color: #4965e9;
+            margin-left: 8px;
+        }
+
+        .bottom-info {
+            text-align: center;
+            color: #9aa3b2;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        /* Bảng xem lại toàn bộ câu hỏi */
+        .review-all {
+            display: none;
+            background: white;
+            border: 1px solid #e8ebf2;
+            border-radius: 17px;
+            padding: 26px;
+            box-shadow: 0 5px 20px rgba(30, 50, 100, 0.035);
+        }
+
+        .review-header {
+            margin-bottom: 22px;
+        }
+
+        .review-header h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .review-header p {
+            color: #8290a5;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .review-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0 24px;
+        }
+
+        .review-stat {
+            flex: 1;
+            min-width: 110px;
+            padding: 13px;
+            border-radius: 10px;
+            background: #f5f7fb;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .review-stat strong {
+            display: block;
+            font-size: 21px;
+            margin-bottom: 4px;
+            color: #172033;
+        }
+
+        .review-question {
+            border: 1px solid #e8ebf2;
+            border-radius: 12px;
+            padding: 19px;
+            margin-bottom: 15px;
+        }
+
+        .review-question-title {
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .review-question-title span {
+            color: #4965e9;
+            margin-right: 6px;
+        }
+
+        .review-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 12px;
+            margin-top: 8px;
+            border: 1px solid #e8ebf2;
+            border-radius: 9px;
+            color: #526078;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .review-option.is-correct {
+            background: #edfaf3;
+            border-color: #16a36a;
+            color: #137b4f;
+        }
+
+        .review-option.is-wrong {
+            background: #fff1f1;
+            border-color: #e34d59;
+            color: #c53743;
+        }
+
+        .review-option-letter {
+            flex-shrink: 0;
+            font-weight: bold;
+            min-width: 22px;
+        }
+
+        .review-status {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 13px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .review-status span {
+            padding: 6px 9px;
+            border-radius: 7px;
+        }
+
+        .status-correct {
+            color: #137b4f;
+            background: #edfaf3;
+        }
+
+        .status-wrong {
+            color: #c53743;
+            background: #fff1f1;
+        }
+
+        .review-explanation {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #f0f7ff;
+            color: #365b86;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .review-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        @media(max-width: 600px) {
+            .review-all {
+                padding: 18px 14px;
+            }
+
+            .review-question {
+                padding: 14px;
+            }
+
+            .review-header h2 {
+                font-size: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 0 18px;
+            }
+
+            .container {
+                margin-top: 25px;
+                padding: 0 13px;
+            }
+
+            .quiz-card {
+                padding: 20px 16px;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+
+            .question {
+                font-size: 18px;
+            }
+
+            .answer {
+                padding: 13px;
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+    <style>
+        /* Quảng cáo */
+.ad-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    z-index: 2000;
+}
+
+.ad-overlay.active {
+    display: flex;
+}
+
+.ad-box {
+    position: relative;
+    max-width: 480px;
+    width: 100%;
+    animation: modalShow 0.25s ease;
+}
+
+.ad-box img {
+    width: 100%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 14px;
+    display: block;
+    cursor: pointer;
+}
+
+.ad-close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: white;
+    color: #172033;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+    </style>
+</head>
+
+<body>
+
+
+
+<main class="container">
+
+    <section class="page-heading">
+        <div class="tag">Trang chủ / Quiz 3</div>
+        <h1>Quiz 3</h1>
+        <p>Bài ôn tập không giới hạn thời gian.</p>
+    </section>
+
+    <section class="quiz-card" id="quizCard">
+
+        <div class="quiz-top">
+            <div class="question-count">
+                Câu hỏi <span id="currentNumber">1</span>
+                / <span id="totalQuestions">5</span>
+            </div>
+            <div class="question-count" id="answeredCount">
+                Đã trả lời: 0/5
+            </div>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <h2 class="question" id="questionText"></h2>
+
+        <div class="answers" id="answerList"></div>
+
+        <div class="explanation" id="explanation"></div>
+
+        <div class="navigation">
+            <button class="btn btn-prev" id="prevBtn" onclick="previousQuestion()">
+                ← Câu trước
+            </button>
+
+            <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">
+                Câu tiếp theo →
+            </button>
+
+            <button class="btn btn-submit" id="submitBtn"
+                    onclick="submitQuiz()" style="display:none">
+                Nộp bài
+            </button>
+        </div>
+
+    </section>
+
+    <section class="result" id="resultCard">
+        <div class="result-icon">🏆</div>
+        <h2>Hoàn thành bài kiểm tra!</h2>
+        <p>Bạn đã hoàn thành Quiz 3.</p>
+
+        <div class="score" id="scoreText">0/5</div>
+
+        <div class="result-detail" id="resultDetail"></div>
+
+        <button class="btn btn-next" onclick="restartQuiz()">
+            ↻ Làm lại bài
+        </button>
+
+        <button class="btn btn-review" onclick="reviewQuiz()">
+            Xem từng câu
+        </button>
+
+        <button class="btn btn-review" onclick="reviewAllQuestions()">
+            Xem lại toàn bộ câu hỏi
+        </button>
+
+        <br><br>
+        <a href="index.html" class="back-link">← Quay lại trang chủ</a>
+    </section>
+
+    <section class="review-all" id="reviewAllCard">
+        <div class="review-header">
+            <div class="tag" style="color:#4965e9;font-size:12px;font-weight:bold;letter-spacing:1px;">
+                Quiz 3 / REVIEW
+            </div>
+            <h2>Toàn bộ câu hỏi và đáp án</h2>
+            <p>
+                Xem lại lựa chọn của bạn, đáp án chính xác và phần giải thích
+                cho từng câu hỏi trong bài kiểm tra.
+            </p>
+        </div>
+
+        <div class="review-summary" id="reviewSummary"></div>
+        <div id="reviewAllList"></div>
+
+        <div class="review-actions">
+            <button class="btn btn-prev" onclick="backToResult()">
+                ← Quay lại kết quả
+            </button>
+            <button class="btn btn-next" onclick="restartQuiz()">
+                ↻ Làm lại bài
+            </button>
+        </div>
+    </section>
+
+    <div class="bottom-info">
+    © 2026 Web app designed and built by hoangfkhanhs
+    </div>
+
+</main>
+
+<script>
+    // ==========================
+    // DỮ LIỆU CÂU HỎI UNIT 1
+    // ==========================
+
+    const questionBank = [
+        {
+        question: "Dịch vụ DHCP sử dụng hai cổng UDP nào để giao tiếp giữa DHCP Client và DHCP Server?",
+        answers: [
+            "Cổng 53 và 80",
+            "Cổng 67 (Server) và 68 (Client)",
+            "Cổng 20 và 21",
+            "Cổng 25 và 110"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Khi máy trạm khởi động và gửi gói tin DHCP Discover để tìm máy chủ DHCP, gói tin này được gửi theo phương thức nào?",
+        answers: [
+            "Unicast",
+            "Broadcast",
+            "Multicast",
+            "Anycast"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Nếu máy trạm không thể liên hệ được với bất kỳ máy chủ DHCP nào trong mạng (và không đặt IP tĩnh), Windows sẽ tự động gán cho card mạng một địa chỉ IP thuộc dải APIPA nào?",
+        answers: [
+            "192.168.0.0/16",
+            "169.254.0.0/16",
+            "172.16.0.0/12",
+            "10.0.0.0/8"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Trong dịch vụ Web Server (IIS), tính năng Bindings (Gắn kết) cho phép quản trị viên cấu hình yếu tố nào để chạy nhiều Website trên cùng một máy chủ?",
+        answers: [
+            "Phân biệt các Website dựa trên Địa chỉ IP, Cổng (Port) hoặc Tên miền (Host Name).",
+            "Phân biệt các Website dựa trên dung lượng ổ cứng.",
+            "Giới hạn số lượng ký tự trên mỗi trang web.",
+            "Tự động dịch ngôn ngữ của trang web."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong IIS Manager, thư mục gốc mặc định chứa mã nguồn của trang Web Default Web Site thường nằm ở đường dẫn nào?",
+        answers: [
+            "C:\\Windows\\System32\\iis",
+            "C:\\inetpub\\wwwroot",
+            "C:\\Program Files\\Web",
+            "C:\\Users\\Public\\Website"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Trong hệ thống dịch vụ Mail Server, giao thức nào được sử dụng để GỬI thư điện tử từ máy khách lên máy chủ hoặc giữa các máy chủ Mail với nhau (cổng mặc định 25)?",
+        answers: [
+            "POP3",
+            "IMAP",
+            "SMTP",
+            "HTTP"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Sự khác biệt chính giữa hai giao thức nhận thư điện tử POP3 (cổng 110) và IMAP (cổng 143) là gì?",
+        answers: [
+            "POP3 tải thư về máy trạm và thường xóa bản gốc trên máy chủ; IMAP đồng bộ hóa thư trực tiếp trên máy chủ giúp xem được trên nhiều thiết bị.",
+            "POP3 dùng để gửi thư, còn IMAP dùng để nhận thư.",
+            "IMAP chỉ hoạt động trên mạng nội bộ, còn POP3 hoạt động trên Internet.",
+            "POP3 bảo mật hơn HTTPS."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Phần mềm máy chủ Mail phổ biến thường được dùng trong thực hành môn Quản trị hệ thống trên Windows Server (như ghi trong đề cương học phần) là gì?",
+        answers: [
+            "MDaemon",
+            "FileZilla Server",
+            "VMware Workstation",
+            "Wireshark"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Giao thức RDP (Remote Desktop Protocol) cho phép quản trị viên điều khiển máy chủ Windows Server từ xa sử dụng cổng mặc định nào?",
+        answers: [
+            "TCP 22",
+            "TCP 23",
+            "TCP 3389",
+            "TCP 8080"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Dịch vụ nào trên Windows Server cho phép tự động cài đặt hệ điều hành Windows qua mạng (PXE Boot) cho hàng loạt máy tính mới mà không cần dùng USB hay đĩa DVD?",
+        answers: [
+            "Windows Deployment Services (WDS)",
+            "Windows Server Update Services (WSUS)",
+            "Routing and Remote Access (RRAS)",
+            "Print Services"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Dịch vụ WSUS (Windows Server Update Services) giúp doanh nghiệp giải quyết vấn đề gì?",
+        answers: [
+            "Quản lý và phân phối tập trung các bản cập nhật (Windows Updates) từ Microsoft đến các máy tính trong mạng nội bộ để tiết kiệm băng thông Internet.",
+            "Sao lưu dữ liệu lên đám mây.",
+            "Cấp phát địa chỉ IPv6.",
+            "Giám sát lưu lượng truy cập web của nhân viên."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi cấu hình Routing and Remote Access (RRAS) trên Windows Server, tính năng NAT (Network Address Translation) dùng để làm gì?",
+        answers: [
+            "Cho phép nhiều máy tính trong mạng nội bộ sử dụng chung một địa chỉ IP công cộng (Public IP) để truy cập ra Internet.",
+            "Phân giải tên miền nội bộ.",
+            "Cấp phát chứng chỉ số SSL.",
+            "Chia sẻ máy in qua mạng LAN."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Giao thức đường hầm VPN nào trên Windows Server sử dụng cổng TCP 443 (giống HTTPS) giúp dễ dàng đi xuyên qua hầu hết các tường lửa và thiết bị NAT?",
+        answers: [
+            "PPTP",
+            "L2TP/IPSec",
+            "SSTP (Secure Socket Tunneling Protocol)",
+            "RIP"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Khi một máy trạm Windows 10/11 không thể gia nhập vào Domain (Join Domain) và báo lỗi không tìm thấy Domain Controller, nguyên nhân phổ biến nhất là gì?",
+        answers: [
+            "Máy trạm chưa trỏ địa chỉ IP Preferred DNS Server về đúng địa chỉ IP của máy chủ DNS/Domain Controller.",
+            "Máy trạm chưa cài đặt bộ phần mềm Microsoft Office.",
+            "Màn hình máy trạm có độ phân giải quá thấp.",
+            "Ổ cứng máy trạm còn trống quá nhiều."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi cố gắng đăng nhập vào máy trạm đã gia nhập Domain, người dùng nhận được thông báo lỗi: 'The trust relationship between this workstation and the primary domain failed'. Cách khắc phục nhanh nhất là gì?",
+        answers: [
+            "Chuyển máy trạm về lại chế độ Workgroup, khởi động lại máy, sau đó gia nhập (Join) lại vào Domain.",
+            "Cài đặt lại toàn bộ hệ điều hành trên máy chủ Domain Controller.",
+            "Thay dây cáp mạng mới.",
+            "Xóa tài khoản người dùng trên Active Directory."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Để kiểm tra đường đi của các gói tin từ máy chủ của bạn đến một địa chỉ đích qua từng trạm định tuyến (Router/Hop), ta dùng lệnh nào?",
+        answers: [
+            "tracert",
+            "ping",
+            "arp -a",
+            "route print"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Công cụ dòng lệnh nào chuyên dùng để kiểm tra và truy vấn thông tin phân giải tên miền từ máy chủ DNS?",
+        answers: [
+            "nslookup",
+            "netstat",
+            "nbtstat",
+            "telnet"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Lệnh netstat -an trên Windows Server dùng để hiển thị thông tin gì?",
+        answers: [
+            "Danh sách các kết nối mạng đang hoạt động và các cổng (Ports) đang mở/lắng nghe trên máy chủ.",
+            "Danh sách tất cả các tài khoản người dùng trong Domain.",
+            "Cấu hình địa chỉ IP của card mạng.",
+            "Dung lượng RAM đang sử dụng."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong Active Directory, tài khoản mặc định nào được tạo sẵn và có toàn quyền quản trị cao nhất trên toàn bộ Domain?",
+        answers: [
+            "Guest",
+            "Administrator",
+            "Krbtgt",
+            "DefaultAccount"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Tài khoản krbtgt trong Active Directory có vai trò gì?",
+        answers: [
+            "Tài khoản dịch vụ dùng để mã hóa và cấp phát vé xác thực (Ticket) cho giao thức Kerberos; tuyệt đối không được xóa tài khoản này.",
+            "Tài khoản dùng cho khách truy cập mạng không dây.",
+            "Tài khoản quản lý máy in.",
+            "Tài khoản sao lưu dự phòng."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Giao thức xác thực mặc định được sử dụng trong môi trường Windows Server Active Directory là gì?",
+        answers: [
+            "NTLM",
+            "Kerberos v5",
+            "RADIUS",
+            "CHAP"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Nếu đồng hồ hệ thống giữa máy trạm và máy chủ Domain Controller bị lệch nhau quá 5 phút, sự cố gì sẽ xảy ra?",
+        answers: [
+            "Quá trình xác thực Kerberos sẽ thất bại, người dùng không thể đăng nhập vào Domain.",
+            "Máy trạm sẽ tự động tắt nguồn.",
+            "Ổ cứng máy trạm bị khóa.",
+            "Địa chỉ IP của máy trạm bị đổi thành 0.0.0.0."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Để phân quyền cho một trưởng phòng (không phải Domain Admin) chỉ được phép tạo mới và đặt lại mật khẩu cho các tài khoản nhân viên nằm trong OU của phòng mình, ta sử dụng tính năng nào?",
+        answers: [
+            "Delegate Control (Ủy quyền điều khiển) trên OU đó.",
+            "Thêm trưởng phòng vào nhóm Enterprise Admins.",
+            "Chia sẻ ổ đĩa C của Domain Controller.",
+            "Cấu hình DHCP Reservation."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Lệnh nào trong Command Prompt dùng để tạo nhanh một tài khoản người dùng mới trên Windows Server?",
+        answers: [
+            "net user",
+            "net share",
+            "net view",
+            "net start"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Lệnh net share dùng để làm gì?",
+        answers: [
+            "Xem, tạo hoặc xóa các tài nguyên thư mục đang được chia sẻ trên máy tính.",
+            "Kiểm tra tốc độ mạng Internet.",
+            "Khởi động lại dịch vụ DNS.",
+            "Xem bảng định tuyến mạng."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Công cụ Task Scheduler trên Windows Server dùng để làm gì?",
+        answers: [
+            "Theo dõi hiệu suất CPU và RAM theo thời gian thực.",
+            "Lập lịch tự động chạy các chương trình, kịch bản (Scripts) hoặc tác vụ sao lưu vào những thời điểm định sẵn.",
+            "Quản lý các tiến trình đang chạy.",
+            "Cấu hình tường lửa."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Tính năng NIC Teaming (LBFO) trên Windows Server mang lại lợi ích gì?",
+        answers: [
+            "Gộp nhiều card mạng vật lý thành một card mạng ảo để tăng băng thông và dự phòng chịu lỗi khi một card mạng hoặc dây cáp bị hỏng.",
+            "Biến máy chủ thành bộ phát Wi-Fi.",
+            "Tự động đổi địa chỉ MAC mỗi giây.",
+            "Ngắt kết nối mạng vào ban đêm."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong cấu hình mạng TCP/IPv4, địa chỉ 127.0.0.1 được gọi là gì?",
+        answers: [
+            "Địa chỉ Broadcast",
+            "Địa chỉ Loopback (dùng để kiểm tra hoạt động của giao thức TCP/IP trên chính máy cục bộ)",
+            "Địa chỉ Default Gateway",
+            "Địa chỉ Public IP"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Giá trị Subnet Mask mặc định của một mạng lớp C (ví dụ: 192.168.1.0) là bao nhiêu?",
+        answers: [
+            "255.0.0.0",
+            "255.255.0.0",
+            "255.255.255.0",
+            "255.255.255.255"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Một mạng con sử dụng Subnet Mask là 255.255.255.240 (/28) sẽ cung cấp tối đa bao nhiêu địa chỉ IP khả dụng cho các thiết bị (Host)?",
+        answers: [
+            "14",
+            "16",
+            "30",
+            "62"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Công cụ dòng lệnh quản trị hiện đại và mạnh mẽ nhất của Microsoft trên Windows Server, hỗ trợ tự động hóa mọi tác vụ thông qua các Cmdlets (dạng Verb-Noun) là gì?",
+        answers: [
+            "Windows PowerShell",
+            "MS-DOS",
+            "Telnet",
+            "Notepad"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong Windows PowerShell, lệnh Get-ADUser dùng để làm gì?",
+        answers: [
+            "Xóa một tài khoản người dùng.",
+            "Lấy thông tin của một hoặc nhiều tài khoản người dùng trong Active Directory.",
+            "Tạo một nhóm bảo mật mới.",
+            "Cài đặt dịch vụ DNS."
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Tính năng Windows Server Backup yêu cầu cài đặt dưới dạng gì trong Server Manager?",
+        answers: [
+            "Role (Vai trò)",
+            "Feature (Tính năng)",
+            "Group Policy",
+            "Driver"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Loại sao lưu nào trong Windows Server Backup cho phép khôi phục lại toàn bộ hệ điều hành, cấu hình Active Directory, Registry và các tệp hệ thống khi máy chủ gặp sự cố nghiêm trọng?",
+        answers: [
+            "File and Folder Backup",
+            "System State Backup / Bare Metal Recovery",
+            "Incremental Copy",
+            "Shadow Copy"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Khi khôi phục (Restore) cơ sở dữ liệu Active Directory từ bản sao lưu System State, quản trị viên phải khởi động máy chủ vào chế độ đặc biệt nào (bằng cách nhấn F8 khi khởi động)?",
+        answers: [
+            "Safe Mode with Networking",
+            "Directory Services Restore Mode (DSRM)",
+            "Debugging Mode",
+            "Last Known Good Configuration"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Trong môi trường máy ảo Hyper-V, loại công tắc mạng ảo (Virtual Switch) nào cho phép các máy ảo giao tiếp với nhau, giao tiếp với máy chủ vật lý (Host) VÀ truy cập ra mạng vật lý bên ngoài?",
+        answers: [
+            "Private Virtual Switch",
+            "Internal Virtual Switch",
+            "External Virtual Switch",
+            "Isolated Switch"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Loại công tắc mạng ảo Private trong Hyper-V chỉ cho phép giao tiếp giữa các đối tượng nào?",
+        answers: [
+            "Chỉ giữa các máy ảo (VMs) trên cùng một máy chủ Hyper-V với nhau (cô lập hoàn toàn với máy chủ Host và mạng ngoài).",
+            "Giữa các máy ảo và máy chủ Host.",
+            "Giữa các máy ảo và mạng Internet.",
+            "Giữa máy chủ Host và Router bên ngoài."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Định dạng tệp tin ổ cứng ảo mặc định mới nhất của Hyper-V (hỗ trợ dung lượng lên tới 64 TB và chống phân mảnh/lỗi tốt hơn) có đuôi mở rộng là gì?",
+        answers: [
+            ".vhd",
+            ".vhdx",
+            ".vmdk",
+            ".vdi"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Trong mô hình Print Server trên Windows Server, nếu bạn có nhiều máy in vật lý giống hệt nhau và muốn gộp chúng dưới một tên máy in logic duy nhất để tự động chia tải công việc in ấn, bạn sử dụng tính năng gì?",
+        answers: [
+            "Printer Pooling",
+            "Print Spooler",
+            "Printer Priority",
+            "Internet Printing"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Dịch vụ nền nào trên Windows chịu trách nhiệm quản lý hàng đợi (Queue) các lệnh in ấn; khi dịch vụ này bị treo, người dùng sẽ không thể in được?",
+        answers: [
+            "Print Spooler",
+            "DHCP Client",
+            "DNS Client",
+            "Windows Time"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi cấu hình Printer Priority (Độ ưu tiên máy in), giá trị mức độ ưu tiên được quy định trong khoảng nào và số nào có độ ưu tiên cao nhất?",
+        answers: [
+            "Từ 1 đến 99; số 99 có độ ưu tiên cao nhất.",
+            "Từ 1 đến 99; số 1 có độ ưu tiên cao nhất.",
+            "Từ 0 đến 10; số 0 có độ ưu tiên cao nhất.",
+            "Từ 1 đến 100; số 100 có độ ưu tiên cao nhất."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Giao thức nào được sử dụng để đồng bộ hóa thời gian chính xác cho các máy chủ qua mạng Internet hoặc mạng nội bộ?",
+        answers: [
+            "NTP (Network Time Protocol)",
+            "FTP (File Transfer Protocol)",
+            "SNMP (Simple Network Management Protocol)",
+            "ARP (Address Resolution Protocol)"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong dịch vụ DNS, quá trình đồng bộ dữ liệu vùng (Zone) từ máy chủ DNS chính (Primary DNS) sang máy chủ DNS phụ (Secondary DNS) được gọi là gì?",
+        answers: [
+            "Zone Transfer",
+            "DNS Forwarding",
+            "Dynamic Update",
+            "Recursion"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Loại vùng DNS nào được lưu trữ trực tiếp bên trong cơ sở dữ liệu của Active Directory, giúp tự động đồng bộ và bảo mật quá trình cập nhật bản ghi?",
+        answers: [
+            "Standard Primary Zone",
+            "Standard Secondary Zone",
+            "Active Directory-Integrated Zone",
+            "Stub Zone"
+        ],
+        correct: 2,
+        explanation: ""
+    },
+    {
+        question: "Trong dịch vụ DHCP, tính năng DHCP Failover (Chuyển đổi dự phòng) cho phép thực hiện điều gì?",
+        answers: [
+            "Hai máy chủ DHCP cùng chia sẻ thông tin cấp phát IP để nếu một máy chủ gặp sự cố, máy chủ còn lại vẫn tiếp tục cấp phát và gia hạn IP bình thường cho mạng.",
+            "Tự động đổi sang IPv6 khi hết IPv4.",
+            "Khởi động lại máy trạm khi bị trùng IP.",
+            "Chặn người dùng tự đặt IP tĩnh."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi một máy trạm thuê địa chỉ IP từ DHCP Server, tại mốc thời gian nào (tính theo % tổng thời gian thuê - Lease Duration) máy trạm sẽ bắt đầu gửi yêu cầu gia hạn (Renew) địa chỉ IP đó?",
+        answers: [
+            "25% thời gian thuê",
+            "50% thời gian thuê (T1)",
+            "87.5% thời gian thuê (T2)",
+            "100% thời gian thuê"
+        ],
+        correct: 1,
+        explanation: ""
+    },
+    {
+        question: "Để triển khai một trang Web bảo mật chạy qua giao thức HTTPS trên IIS Server, quản trị viên bắt buộc phải cài đặt và gắn kết (Bind) thành phần gì cho Website?",
+        answers: [
+            "Chứng chỉ số SSL/TLS (SSL Certificate)",
+            "Bản ghi MX",
+            "Dịch vụ DHCP",
+            "Giao thức FTP"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong quản trị bảo mật hệ thống, nguyên tắc Least Privilege (Đặc quyền tối thiểu) có nghĩa là gì?",
+        answers: [
+            "Chỉ cấp cho người dùng và chương trình đúng những quyền hạn tối thiểu cần thiết để thực hiện công việc của họ.",
+            "Cấp quyền Administrator cho tất cả nhân viên để tránh phải hỗ trợ nhiều.",
+            "Khóa toàn bộ tài khoản vào cuối tuần.",
+            "Không đặt mật khẩu cho các tài khoản nội bộ."
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Khi cấu hình Audit Policy (Chính sách kiểm toán) trong Group Policy, để theo dõi được ai đã xóa hoặc chỉnh sửa một tệp tin quan trọng trên thư mục chia sẻ, quản trị viên phải bật chính sách nào?",
+        answers: [
+            "Audit object access",
+            "Audit process tracking",
+            "Audit system events",
+            "Audit account logon events"
+        ],
+        correct: 0,
+        explanation: ""
+    },
+    {
+        question: "Trong công cụ Resource Monitor của Windows Server, bạn có thể theo dõi chi tiết hiệu suất theo thời gian thực của 4 thành phần phần cứng/hệ thống chính nào?",
+        answers: [
+            "CPU, Memory (RAM), Disk (Ổ đĩa), Network (Mạng)",
+            "Màn hình, Bàn phím, Chuột, Máy in",
+            "BIOS, CMOS, Pin, Nguồn điện",
+            "DNS, DHCP, IIS, FTP"
+        ],
+        correct: 0,
+        explanation: ""
+    }
+    ];
+
+    // ==========================
+    // TRỘN THỨ TỰ CÂU HỎI MỖI LẦN VÀO BÀI
+    // ==========================
+
+    function shuffleQuestions(list) {
+        const shuffled = [...list];
+
+        // Fisher-Yates shuffle: trộn ngẫu nhiên, không sửa dữ liệu gốc.
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        return shuffled;
+    }
+// ==========================
+// TRỘN THỨ TỰ ĐÁP ÁN A, B, C, D
+// ==========================
+
+function shuffleAnswers(list) {
+    return list.map(question => {
+        // Ghi nhớ đáp án đúng ban đầu
+        const correctAnswer = question.answers[question.correct];
+
+        // Tạo danh sách đáp án kèm thông tin
+        const shuffledAnswers = question.answers.map((answer, index) => ({
+            text: answer,
+            isCorrect: index === question.correct
+        }));
+
+        // Trộn đáp án bằng Fisher-Yates
+        for (let i = shuffledAnswers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+
+            [shuffledAnswers[i], shuffledAnswers[j]] =
+            [shuffledAnswers[j], shuffledAnswers[i]];
+        }
+
+        // Tìm vị trí mới của đáp án đúng
+        const newCorrectIndex = shuffledAnswers.findIndex(
+            answer => answer.isCorrect
+        );
+
+        return {
+            ...question,
+            answers: shuffledAnswers.map(answer => answer.text),
+            correct: newCorrectIndex
+        };
+    });
+}
+    // Mỗi lần tải/mở trang Unit 1 sẽ có thứ tự câu hỏi mới.
+    let questions = shuffleAnswers(
+    shuffleQuestions(questionBank)
+);
+
+    // ==========================
+    // BIẾN QUẢN LÝ BÀI KIỂM TRA
+    // ==========================
+
+    let currentQuestion = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let submitted = false;
+    let reviewMode = false;
+
+    const questionText = document.getElementById("questionText");
+    const answerList = document.getElementById("answerList");
+    const explanation = document.getElementById("explanation");
+
+    // ==========================
+    // HIỂN THỊ CÂU HỎI
+    // ==========================
+
+    function renderQuestion() {
+        const q = questions[currentQuestion];
+
+        document.getElementById("currentNumber").textContent =
+            currentQuestion + 1;
+
+        document.getElementById("totalQuestions").textContent =
+            questions.length;
+
+        document.getElementById("answeredCount").textContent =
+            `Đã trả lời: ${userAnswers.filter(a => a !== null).length}/${questions.length}`;
+
+        document.getElementById("progressBar").style.width =
+            ((currentQuestion + 1) / questions.length * 100) + "%";
+
+        questionText.textContent = q.question;
+        answerList.innerHTML = "";
+        explanation.style.display = "none";
+
+        const letters = ["A", "B", "C", "D"];
+
+        q.answers.forEach((answer, index) => {
+            const button = document.createElement("button");
+
+            button.className = "answer";
+
+            const letter = document.createElement("span");
+            letter.className = "answer-letter";
+            letter.textContent = letters[index];
+
+            const text = document.createElement("span");
+            text.textContent = answer;
+
+            button.appendChild(letter);
+            button.appendChild(text);
+
+            if (userAnswers[currentQuestion] === index) {
+                button.classList.add("selected");
+            }
+
+            if (submitted || reviewMode) {
+                button.disabled = true;
+
+                if (index === q.correct) {
+                    button.classList.add("correct");
+                } else if (userAnswers[currentQuestion] === index) {
+                    button.classList.add("wrong");
+                }
+            } else {
+                button.onclick = () => selectAnswer(index);
+            }
+
+            answerList.appendChild(button);
+        });
+
+        if (submitted || reviewMode) {
+            explanation.textContent =
+                "Giải thích: " + q.explanation;
+            explanation.style.display = "block";
+        }
+
+        document.getElementById("prevBtn").disabled =
+            currentQuestion === 0;
+
+        const isLast = currentQuestion === questions.length - 1;
+
+        document.getElementById("nextBtn").style.display =
+            isLast ? "none" : "block";
+
+        document.getElementById("submitBtn").style.display =
+            isLast && !submitted && !reviewMode ? "block" : "none";
+
+        if (submitted || reviewMode) {
+            document.getElementById("nextBtn").style.display =
+                isLast ? "none" : "block";
+        }
+    }
+
+    // ==========================
+    // CHỌN ĐÁP ÁN
+    // ==========================
+
+    function selectAnswer(index) {
+        if (submitted) return;
+
+        userAnswers[currentQuestion] = index;
+
+        renderQuestion();
+    }
+
+    // ==========================
+    // ĐIỀU HƯỚNG CÂU HỎI
+    // ==========================
+
+    function previousQuestion() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            renderQuestion();
+        }
+    }
+
+    function nextQuestion() {
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            renderQuestion();
+        }
+    }
+
+    // ==========================
+    // NỘP BÀI VÀ TÍNH ĐIỂM
+    // ==========================
+
+    function submitQuiz() {
+        const unanswered = userAnswers.filter(a => a === null).length;
+
+        if (unanswered > 0) {
+            alert(`Bạn còn ${unanswered} câu chưa trả lời!`);
+            return;
+        }
+
+        const confirmed = confirm("Bạn có chắc chắn muốn nộp bài?");
+
+        if (!confirmed) return;
+
+        submitted = true;
+
+        let score = 0;
+
+        questions.forEach((q, index) => {
+            if (userAnswers[index] === q.correct) {
+                score++;
+            }
+        });
+
+        document.getElementById("quizCard").style.display = "none";
+        document.getElementById("resultCard").style.display = "block";
+
+        document.getElementById("scoreText").textContent =
+            `${score}/${questions.length}`;
+
+        document.getElementById("resultDetail").textContent =
+            `Số câu đúng: ${score} | Số câu sai: ${questions.length - score} | Điểm: ${(score / questions.length * 10).toFixed(1)}/10`;
+    }
+
+    // ==========================
+    // XEM LẠI ĐÁP ÁN
+    // ==========================
+
+    function reviewQuiz() {
+        reviewMode = true;
+        currentQuestion = 0;
+
+        document.getElementById("resultCard").style.display = "none";
+        document.getElementById("reviewAllCard").style.display = "none";
+        document.getElementById("quizCard").style.display = "block";
+
+        renderQuestion();
+    }
+
+    // ==========================
+    // XEM LẠI TOÀN BỘ CÂU HỎI
+    // ==========================
+
+    function reviewAllQuestions() {
+        if (!submitted) return;
+
+        let score = 0;
+        questions.forEach((q, index) => {
+            if (userAnswers[index] === q.correct) score++;
+        });
+
+        document.getElementById("resultCard").style.display = "none";
+        document.getElementById("quizCard").style.display = "none";
+        document.getElementById("reviewAllCard").style.display = "block";
+
+        document.getElementById("reviewSummary").innerHTML = `
+            <div class="review-stat">
+                <strong>${questions.length}</strong>
+                Tổng số câu
+            </div>
+            <div class="review-stat">
+                <strong style="color:#16a36a">${score}</strong>
+                Số câu đúng
+            </div>
+            <div class="review-stat">
+                <strong style="color:#e34d59">${questions.length - score}</strong>
+                Số câu sai
+            </div>
+        `;
+
+        const letters = ["A", "B", "C", "D"];
+        const reviewList = document.getElementById("reviewAllList");
+        reviewList.innerHTML = "";
+
+        questions.forEach((q, questionIndex) => {
+            const selected = userAnswers[questionIndex];
+            const isCorrect = selected === q.correct;
+
+            const card = document.createElement("article");
+            card.className = "review-question";
+
+            const title = document.createElement("div");
+            title.className = "review-question-title";
+
+            const number = document.createElement("span");
+            number.textContent = `Câu ${questionIndex + 1}.`;
+
+            title.appendChild(number);
+            title.appendChild(document.createTextNode(q.question));
+            card.appendChild(title);
+
+            q.answers.forEach((answer, answerIndex) => {
+                const option = document.createElement("div");
+                option.className = "review-option";
+
+                if (answerIndex === q.correct) {
+                    option.classList.add("is-correct");
+                }
+
+                if (answerIndex === selected && selected !== q.correct) {
+                    option.classList.add("is-wrong");
+                }
+
+                const letter = document.createElement("span");
+                letter.className = "review-option-letter";
+                letter.textContent = letters[answerIndex] + ".";
+
+                const answerText = document.createElement("span");
+                answerText.textContent = answer;
+
+                option.appendChild(letter);
+                option.appendChild(answerText);
+
+                if (answerIndex === q.correct) {
+                    const mark = document.createElement("strong");
+                    mark.textContent = " ✓ Đáp án đúng";
+                    option.appendChild(mark);
+                } else if (answerIndex === selected) {
+                    const mark = document.createElement("strong");
+                    mark.textContent = " ✕ Bạn đã chọn";
+                    option.appendChild(mark);
+                }
+
+                card.appendChild(option);
+            });
+
+            const status = document.createElement("div");
+            status.className = "review-status";
+
+            const resultLabel = document.createElement("span");
+            resultLabel.className = isCorrect ? "status-correct" : "status-wrong";
+            resultLabel.textContent = isCorrect ? "✓ Trả lời đúng" : "✕ Trả lời sai";
+            status.appendChild(resultLabel);
+
+            const selectedLabel = document.createElement("span");
+            selectedLabel.className = "status-correct";
+            selectedLabel.textContent = selected === null
+                ? "Bạn chưa chọn đáp án"
+                : `Bạn chọn: ${letters[selected]}`;
+            status.appendChild(selectedLabel);
+
+            const correctLabel = document.createElement("span");
+            correctLabel.className = "status-correct";
+            correctLabel.textContent = `Đáp án đúng: ${letters[q.correct]}`;
+            status.appendChild(correctLabel);
+
+            card.appendChild(status);
+
+            const explain = document.createElement("div");
+            explain.className = "review-explanation";
+            explain.textContent = "Giải thích: " + q.explanation;
+            card.appendChild(explain);
+
+            reviewList.appendChild(card);
+        });
+    }
+
+    function backToResult() {
+        document.getElementById("reviewAllCard").style.display = "none";
+        document.getElementById("resultCard").style.display = "block";
+    }
+
+    // ==========================
+    // LÀM LẠI BÀI
+    // ==========================
+
+    function restartQuiz() {
+    // Trộn lại thứ tự câu hỏi và đáp án
+    questions = shuffleAnswers(
+        shuffleQuestions(questionBank)
+    );
+
+    currentQuestion = 0;
+    userAnswers = new Array(questions.length).fill(null);
+    submitted = false;
+    reviewMode = false;
+
+    document.getElementById("resultCard").style.display = "none";
+    document.getElementById("reviewAllCard").style.display = "none";
+    document.getElementById("quizCard").style.display = "block";
+
+    renderQuestion();
+}
+
+    // Khởi tạo bài kiểm tra
+    renderQuestion();
+
+</script>
+
+<div class="ad-overlay" id="adOverlay">
+    <div class="ad-box">
+        <button class="ad-close" id="adClose" aria-label="Đóng">×</button>
+        <img src="qc.png" alt="Quảng cáo" id="adImage">
+    </div>
+</div>
+<script>
+    (function () {
+        const AD_LINK = "https://hiotf.com/";
+        const overlay = document.getElementById("adOverlay");
+        const closeBtn = document.getElementById("adClose");
+        let firstClick = true;
+document.getElementById("adImage").addEventListener("click", function () {
+    window.open(AD_LINK, "_blank");
+});
+        // Hiện quảng cáo sau 5 giây
+        setTimeout(function () {
+            overlay.classList.add("active");
+        }, 1000);
+
+        closeBtn.addEventListener("click", function () {
+            if (firstClick) {
+                // Lần bấm X đầu tiên: chuyển sang web quảng cáo
+                firstClick = false;
+                window.open(AD_LINK, "_blank");
+            } else {
+                // Lần bấm X thứ hai: đóng quảng cáo
+                overlay.classList.remove("active");
+            }
+        });
+    })();
+</script>
+</body>
+</html>
